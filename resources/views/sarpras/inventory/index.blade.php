@@ -1,20 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Master Inventaris Sarpras')
-@section('header-title', 'Master Data Inventaris Barang')
+@section('title', 'Inventaris')
+@section('header-title', 'Inventaris')
 
 @section('content')
 <div class="card border-0 shadow-sm">
     <div class="card-header border-0 pt-6">
         <div class="card-title">
-            <h3 class="fw-bolder">Master Data Inventaris Barang</h3>
+            <h3 class="fw-bolder">Daftar Barang</h3>
         </div>
         <div class="card-toolbar">
             <a href="{{ route('sarpras.inventory.import.create') }}" class="btn btn-light-primary me-2">
-                <i class="bi bi-upload me-1"></i> Impor Inventaris
+                <i class="bi bi-upload me-1"></i> Impor
             </a>
             <a href="{{ route('sarpras.inventory.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i> Registrasi Barang Baru
+                <i class="bi bi-plus-lg me-1"></i> Tambah Barang
             </a>
         </div>
     </div>
@@ -95,11 +95,11 @@
                 <div class="col-md-7 d-flex justify-content-end gap-2">
                     @if($search || $department || $category || $condition || $status || $locationId || $stok || $startDate || $endDate)
                         <a href="{{ route('sarpras.inventory.index') }}" class="btn btn-sm btn-light">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filter
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
                         </a>
                     @endif
                     <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="bi bi-filter me-1"></i> Terapkan Filter
+                        <i class="bi bi-filter me-1"></i> Filter
                     </button>
                 </div>
             </div>

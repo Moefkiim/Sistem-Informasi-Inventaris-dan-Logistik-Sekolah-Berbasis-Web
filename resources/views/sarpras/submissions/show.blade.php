@@ -73,36 +73,38 @@
                 <form action="{{ route('sarpras.submissions.process', $submission) }}" method="POST" data-disable-on-submit>
                     @csrf
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Catatan Hasil Telaah & Rekomendasi Sarpras</label>
-                        <textarea name="sarpras_notes" id="sarprasNotes" class="form-control @error('sarpras_notes') is-invalid @enderror" rows="3" placeholder="Tuliskan catatan kelayakan ketersediaan anggaran / kebutuhan sebelum diteruskan ke Kepala Sekolah..." data-required-action="reject">{{ old('sarpras_notes') }}</textarea>
-                        <div class="form-text text-muted fs-8">Wajib diisi (minimal 10 karakter) saat menolak pengajuan.</div>
+                        <label class="form-label fw-bold required">Catatan Sarpras</label>
+                        <textarea name="sarpras_notes" id="sarprasNotes" class="form-control @error('sarpras_notes') is-invalid @enderror" rows="3" placeholder="Catatan ketersediaan atau rekomendasi..." data-required-action="reject">{{ old('sarpras_notes') }}</textarea>
+                        <div class="form-text text-muted fs-8">Wajib minimal 10 karakter saat menolak.</div>
                         @error('sarpras_notes')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="d-flex justify-content-end gap-3">
-                        <button type="submit" name="action" value="reject" class="btn btn-danger js-submit-action" data-action="reject" data-confirm-delete="Apakah Anda yakin ingin menolak permohonan pengajuan ini? Pastikan catatan telaah penolakan telah diisi.">
-                            <i class="bi bi-x-circle me-1"></i> Tolak Pengajuan
+                        <button type="submit" name="action" value="reject" class="btn btn-danger js-submit-action" data-action="reject" data-confirm-delete="Tolak pengajuan ini? Pastikan alasan penolakan sudah diisi.">
+                            <i class="bi bi-x-circle me-1"></i> Tolak
                         </button>
-                        <button type="submit" name="action" value="review" class="btn btn-primary js-submit-action" data-action="review" data-confirm="Apakah Anda yakin ingin meneruskan telaah pengajuan ini ke Kepala Sekolah untuk persetujuan?">
-                            <i class="bi bi-check2-circle me-1"></i> Teruskan ke Kepala Sekolah
+                        <button type="submit" name="action" value="review" class="btn btn-primary js-submit-action" data-action="review" data-confirm="Teruskan pengajuan ini ke Kepala Sekolah?">
+                            <i class="bi bi-check2-circle me-1"></i> Teruskan
                         </button>
                     </div>
                 </form>
             </div>
         @else
             <div class="alert alert-light-info p-4">
-                <strong>Status Pengajuan:</strong> <x-submission-status-badge :status="$submission->status" />
+                <strong>Status:</strong> <x-submission-status-badge :status="$submission->status" />
                 @if($submission->sarpras_notes)
                     <div class="mt-2"><strong>Catatan Sarpras:</strong> {{ $submission->sarpras_notes }}</div>
                 @endif
             </div>
             @if($submission->canBeRealizedBySarpras())
-                <div class="bg-light-primary p-6 rounded border border-primary mt-4">
-                    <h4 class="fw-bolder text-primary mb-2"><i class="bi bi-box-arrow-down me-2"></i> Pengajuan Siap Direalisasi</h4>
-                    <p class="text-muted fs-7 mb-4">Pengajuan telah disetujui Kepala Sekolah. Realisasikan untuk mencatat barang masuk dan memperbarui inventaris.</p>
+                <div class="bg-light-primary p-5 rounded border border-primary mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h5 class="fw-bolder text-primary mb-1"><i class="bi bi-box-arrow-down me-2"></i>Siap Direalisasi</h5>
+                        <span class="text-muted fs-7">Catat sebagai barang masuk dan perbarui inventaris.</span>
+                    </div>
                     <a href="{{ route('sarpras.submissions.realize_form', $submission) }}" class="btn btn-primary" data-disable-on-submit>
-                        <i class="bi bi-box-arrow-down me-1"></i> Realisasikan Sekarang
+                        <i class="bi bi-box-arrow-down me-1"></i> Realisasi
                     </a>
                 </div>
             @elseif($submission->isRealized())
@@ -163,7 +165,7 @@
     </div>
     <div class="card-footer">
         <a href="{{ route('sarpras.submissions.index') }}" class="btn btn-light">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+            <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
     </div>
 </div>

@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Registrasi Barang Inventaris')
-@section('header-title', 'Form Registrasi Barang Baru')
+@section('title', 'Tambah Barang')
+@section('header-title', 'Tambah Barang')
 
 @section('content')
 <div class="card border-0 shadow-sm">
     <div class="card-header pt-6">
-        <h3 class="fw-bolder">Master Registrasi Barang Inventaris</h3>
+        <h3 class="fw-bolder">Tambah Barang</h3>
     </div>
     <form action="{{ route('sarpras.inventory.store') }}" method="POST" data-disable-on-submit>
         @csrf
@@ -16,10 +16,10 @@
             <h5 class="fw-bold text-primary mb-4 border-bottom pb-2">1. Identitas Barang</h5>
             <div class="row g-5 mb-7">
                 <div class="col-md-3">
-                    <label class="form-label fw-bold">Kode Barang (Unik)</label>
+                    <label class="form-label fw-bold">Kode Barang</label>
                     <input type="text" name="code" id="item_code" class="form-control form-control-solid font-monospace @error('code') is-invalid @enderror"
                            placeholder="{{ $suggestedCode ?? 'INV-2026-001' }}" value="{{ old('code', $suggestedCode ?? '') }}">
-                    <div class="form-text fs-8 text-muted">Otomatis terisi nomor urut berikutnya atau sesuaikan manual jika ada format khusus.</div>
+                    <div class="form-text fs-8 text-muted">Otomatis terisi atau sesuaikan manual.</div>
                     @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-3">

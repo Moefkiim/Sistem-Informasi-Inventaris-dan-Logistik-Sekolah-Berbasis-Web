@@ -1,21 +1,21 @@
 @extends('layouts.app')
 
-@section('title', 'Persetujuan Kepala Sekolah')
-@section('header-title', 'Persetujuan Pengajuan Inventaris')
+@section('title', 'Persetujuan')
+@section('header-title', 'Persetujuan Pengajuan')
 
 @section('content')
 <div class="card border-0 shadow-sm">
     <div class="card-header border-0 pt-6">
         <div class="card-title">
-            <h3 class="fw-bolder">Daftar Pengajuan Menunggu Keputusan Kepala Sekolah</h3>
+            <h3 class="fw-bolder">Daftar Persetujuan</h3>
         </div>
         <div class="card-toolbar">
             <div class="btn-group">
                 <a href="{{ route('kepala_sekolah.approval.index', ['status' => 'reviewed_sarpras']) }}" class="btn btn-sm {{ $status === 'reviewed_sarpras' ? 'btn-primary' : 'btn-light' }}">
-                    Menunggu Approval
+                    Menunggu
                 </a>
                 <a href="{{ route('kepala_sekolah.approval.index', ['status' => 'all']) }}" class="btn btn-sm {{ $status === 'all' ? 'btn-primary' : 'btn-light' }}">
-                    Semua Riwayat
+                    Semua
                 </a>
             </div>
         </div>
@@ -58,7 +58,7 @@
                             <td>{{ $sub->sarprasUser?->name ?: '-' }}</td>
                             <td class="text-end">
                                 <a href="{{ route('kepala_sekolah.approval.show', $sub) }}" class="btn btn-sm btn-light-primary">
-                                    {{ $sub->status === 'reviewed_sarpras' ? 'Tinjau & Putuskan' : 'Lihat Detail' }}
+                                    {{ $sub->status === 'reviewed_sarpras' ? 'Putuskan' : 'Detail' }}
                                 </a>
                             </td>
                         </tr>

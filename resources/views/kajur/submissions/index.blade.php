@@ -1,14 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Pengajuan Saya')
-@section('header-title', 'Pengajuan Inventaris (Kajur)')
+@section('title', 'Pengajuan')
+@section('header-title', 'Pengajuan')
 
 @section('content')
-<x-page-header
-    title="Riwayat Permohonan Pengajuan Barang"
-    description="Kelola pengajuan inventaris jurusan Anda; draf dapat diubah hingga dikirim ke Sarpras.">
+<x-page-header title="Daftar Pengajuan">
     <a href="{{ route('kajur.submissions.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i> Buat Pengajuan Baru
+        <i class="bi bi-plus-lg me-1"></i> Buat Baru
     </a>
 </x-page-header>
 
@@ -57,11 +55,11 @@
                 <div class="col-12 d-flex justify-content-end gap-2 mt-2">
                     @if($search || $status || $startDate || $endDate)
                         <a href="{{ route('kajur.submissions.index') }}" class="btn btn-sm btn-light">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filter
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
                         </a>
                     @endif
                     <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="bi bi-filter me-1"></i> Terapkan Filter
+                        <i class="bi bi-filter me-1"></i> Filter
                     </button>
                 </div>
             </div>

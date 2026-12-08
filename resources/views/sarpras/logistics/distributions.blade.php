@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Distribusi Barang')
-@section('header-title', 'Penyaluran / Distribusi Logistik')
+@section('title', 'Penyaluran')
+@section('header-title', 'Penyaluran')
 
 @section('content')
 <div class="row g-5">
     <div class="col-xl-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header pt-6">
-                <h4 class="fw-bolder">Catat Distribusi Baru</h4>
+                <h4 class="fw-bolder">Catat Penyaluran</h4>
             </div>
             <form action="{{ route('sarpras.logistics.distributions.store') }}" method="POST" data-disable-on-submit>
                 @csrf

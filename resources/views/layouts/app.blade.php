@@ -61,10 +61,11 @@
         .aside-dark .text-gray-500 { color: #b5b5c3 !important; }
         .badge-role { background: linear-gradient(135deg, #009ef7, #0066cc); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
         .user-info-card { background: linear-gradient(135deg, rgba(0,158,247,0.12), rgba(0,102,204,0.08)); border: 1px solid rgba(0,158,247,0.2); border-radius: 12px; }
+        #kt_content { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
     </style>
     @stack('styles')
 </head>
-<body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed toolbar-enabled toolbar-fixed aside-enabled aside-fixed" style="--kt-toolbar-height:55px;--kt-toolbar-height-tablet-and-mobile:55px">
+<body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <div class="d-flex flex-column flex-root">
         <div class="page d-flex flex-row flex-column-fluid">
             <!-- Sidebar / Aside -->
@@ -102,21 +103,21 @@
                             @if(auth()->user()->isKajur())
                                 <div class="menu-item pt-5">
                                     <div class="menu-content">
-                                        <span class="menu-section-label">Menu Kajur — {{ auth()->user()->departmentLabel() }}</span>
+                                        <span class="menu-section-label">Jurusan {{ auth()->user()->department }}</span>
                                     </div>
                                 </div>
 
                                 <div class="menu-item menu-accordion {{ request()->routeIs('kajur.submissions.*') ? 'open' : '' }}" data-kt-menu-trigger="click">
                                     <span class="menu-link {{ request()->routeIs('kajur.submissions.*') ? 'active' : '' }}">
                                         <span class="menu-icon"><i class="bi bi-file-earmark-text fs-3"></i></span>
-                                        <span class="menu-title">Pengajuan Barang</span>
+                                        <span class="menu-title">Pengajuan</span>
                                         <span class="menu-arrow"></span>
                                     </span>
                                     <div class="menu-sub menu-sub-accordion">
                                         <div class="menu-item">
                                             <a class="menu-link {{ request()->routeIs('kajur.submissions.index') ? 'active' : '' }}" href="{{ route('kajur.submissions.index') }}">
                                                 <span class="menu-icon"><i class="bi bi-list-ul fs-5"></i></span>
-                                                <span class="menu-title">Daftar Pengajuan</span>
+                                                <span class="menu-title">Daftar</span>
                                                 @if(($sidebarBadges['draft'] ?? 0) > 0)
                                                     <span class="badge badge-light-warning fw-bold ms-2">{{ $sidebarBadges['draft'] }}</span>
                                                 @endif
@@ -125,7 +126,7 @@
                                         <div class="menu-item">
                                             <a class="menu-link {{ request()->routeIs('kajur.submissions.create') ? 'active' : '' }}" href="{{ route('kajur.submissions.create') }}">
                                                 <span class="menu-icon"><i class="bi bi-plus-circle fs-5"></i></span>
-                                                <span class="menu-title">Buat Pengajuan Baru</span>
+                                                <span class="menu-title">Buat Baru</span>
                                             </a>
                                         </div>
                                     </div>
@@ -134,7 +135,7 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('kajur.inventory.*') ? 'active' : '' }}" href="{{ route('kajur.inventory.index') }}">
                                         <span class="menu-icon"><i class="bi bi-boxes fs-3"></i></span>
-                                        <span class="menu-title">Inventaris Jurusan</span>
+                                        <span class="menu-title">Inventaris</span>
                                         @if((($sidebarBadges['low_stock'] ?? 0) + ($sidebarBadges['out_of_stock'] ?? 0)) > 0)
                                             <span class="badge badge-light-warning fw-bold ms-2">{{ ($sidebarBadges['low_stock'] ?? 0) + ($sidebarBadges['out_of_stock'] ?? 0) }}</span>
                                         @endif
@@ -144,14 +145,14 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}">
                                         <span class="menu-icon"><i class="bi bi-file-earmark-arrow-up fs-3"></i></span>
-                                        <span class="menu-title">Dokumen Terlampir</span>
+                                        <span class="menu-title">Dokumen</span>
                                     </a>
                                 </div>
 
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
                                         <span class="menu-icon"><i class="bi bi-graph-up-arrow fs-3"></i></span>
-                                        <span class="menu-title">Laporan Jurusan</span>
+                                        <span class="menu-title">Laporan</span>
                                     </a>
                                 </div>
                             @endif
@@ -167,14 +168,14 @@
                                 <div class="menu-item menu-accordion {{ request()->routeIs('sarpras.inventory.*') ? 'open' : '' }}" data-kt-menu-trigger="click">
                                     <span class="menu-link {{ request()->routeIs('sarpras.inventory.*') ? 'active' : '' }}">
                                         <span class="menu-icon"><i class="bi bi-archive fs-3"></i></span>
-                                        <span class="menu-title">Inventaris Barang</span>
+                                        <span class="menu-title">Inventaris</span>
                                         <span class="menu-arrow"></span>
                                     </span>
                                     <div class="menu-sub menu-sub-accordion">
                                         <div class="menu-item">
                                             <a class="menu-link {{ request()->routeIs('sarpras.inventory.index') ? 'active' : '' }}" href="{{ route('sarpras.inventory.index') }}">
                                                 <span class="menu-icon"><i class="bi bi-list-ul fs-5"></i></span>
-                                                <span class="menu-title">Master Barang</span>
+                                                <span class="menu-title">Daftar Barang</span>
                                                 @if((($sidebarBadges['low_stock'] ?? 0) + ($sidebarBadges['out_of_stock'] ?? 0)) > 0)
                                                     <span class="badge badge-light-warning fw-bold ms-2">{{ ($sidebarBadges['low_stock'] ?? 0) + ($sidebarBadges['out_of_stock'] ?? 0) }}</span>
                                                 @endif
@@ -183,13 +184,13 @@
                                         <div class="menu-item">
                                             <a class="menu-link {{ request()->routeIs('sarpras.inventory.create') ? 'active' : '' }}" href="{{ route('sarpras.inventory.create') }}">
                                                 <span class="menu-icon"><i class="bi bi-plus-circle fs-5"></i></span>
-                                                <span class="menu-title">Registrasi Barang</span>
+                                                <span class="menu-title">Tambah Barang</span>
                                             </a>
                                         </div>
                                         <div class="menu-item">
                                             <a class="menu-link {{ request()->routeIs('sarpras.inventory.import.*') ? 'active' : '' }}" href="{{ route('sarpras.inventory.import.create') }}">
                                                 <span class="menu-icon"><i class="bi bi-upload fs-5"></i></span>
-                                                <span class="menu-title">Impor Inventaris</span>
+                                                <span class="menu-title">Impor Excel</span>
                                             </a>
                                         </div>
                                     </div>
@@ -198,8 +199,24 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('sarpras.locations.*') ? 'active' : '' }}" href="{{ route('sarpras.locations.index') }}">
                                         <span class="menu-icon"><i class="bi bi-geo-alt fs-3"></i></span>
-                                        <span class="menu-title">Master Lokasi</span>
+                                        <span class="menu-title">Lokasi</span>
                                     </a>
+                                </div>
+
+                                <div class="menu-item menu-accordion {{ request()->routeIs('sarpras.kib.*') ? 'open' : '' }}" data-kt-menu-trigger="click">
+                                    <span class="menu-link {{ request()->routeIs('sarpras.kib.*') ? 'active' : '' }}">
+                                        <span class="menu-icon"><i class="bi bi-journal-text fs-3"></i></span>
+                                        <span class="menu-title">KIB</span>
+                                        <span class="menu-arrow"></span>
+                                    </span>
+                                    <div class="menu-sub menu-sub-accordion">
+                                        <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.b.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.b.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-pc-display fs-5"></i></span>
+                                                <span class="menu-title">KIB B · Peralatan</span>
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="menu-item pt-5">
@@ -225,7 +242,7 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('sarpras.logistics.distributions*') ? 'active' : '' }}" href="{{ route('sarpras.logistics.distributions') }}">
                                         <span class="menu-icon"><i class="bi bi-send fs-3"></i></span>
-                                        <span class="menu-title">Distribusi / Penyaluran</span>
+                                        <span class="menu-title">Penyaluran</span>
                                     </a>
                                 </div>
 
@@ -258,7 +275,7 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('sarpras.realizations.*') ? 'active' : '' }}" href="{{ route('sarpras.realizations.index') }}">
                                         <span class="menu-icon"><i class="bi bi-box-arrow-down fs-3"></i></span>
-                                        <span class="menu-title">Realisasi Pengajuan</span>
+                                        <span class="menu-title">Realisasi</span>
                                         @if(($sidebarBadges['realize'] ?? 0) > 0)
                                             <span class="badge badge-light-primary fw-bold ms-2">{{ $sidebarBadges['realize'] }}</span>
                                         @endif
@@ -268,7 +285,7 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('sarpras.users.*') ? 'active' : '' }}" href="{{ route('sarpras.users.index') }}">
                                         <span class="menu-icon"><i class="bi bi-people fs-3"></i></span>
-                                        <span class="menu-title">Manajemen Pengguna</span>
+                                        <span class="menu-title">Pengguna</span>
                                     </a>
                                 </div>
 
@@ -282,14 +299,14 @@
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}">
                                         <span class="menu-icon"><i class="bi bi-folder-symlink fs-3"></i></span>
-                                        <span class="menu-title">Dokumen & Berkas</span>
+                                        <span class="menu-title">Dokumen</span>
                                     </a>
                                 </div>
 
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
                                         <span class="menu-icon"><i class="bi bi-bar-chart-line fs-3"></i></span>
-                                        <span class="menu-title">Laporan & Rekap</span>
+                                        <span class="menu-title">Laporan</span>
                                     </a>
                                 </div>
                             @endif
@@ -298,40 +315,31 @@
                             @if(auth()->user()->isKepalaSekolah())
                                 <div class="menu-item pt-5">
                                     <div class="menu-content">
-                                        <span class="menu-section-label">Menu Kepala Sekolah</span>
+                                        <span class="menu-section-label">Kepala Sekolah</span>
                                     </div>
                                 </div>
 
-                                <div class="menu-item menu-accordion {{ request()->routeIs('kepala_sekolah.approval.*') ? 'open' : '' }}" data-kt-menu-trigger="click">
-                                    <span class="menu-link {{ request()->routeIs('kepala_sekolah.approval.*') ? 'active' : '' }}">
+                                <div class="menu-item">
+                                    <a class="menu-link {{ request()->routeIs('kepala_sekolah.approval.*') ? 'active' : '' }}" href="{{ route('kepala_sekolah.approval.index') }}">
                                         <span class="menu-icon"><i class="bi bi-person-check fs-3"></i></span>
-                                        <span class="menu-title">Persetujuan Pengajuan</span>
+                                        <span class="menu-title">Persetujuan</span>
                                         @if(($sidebarBadges['approval'] ?? 0) > 0)
                                             <span class="badge badge-light-info fw-bold ms-2">{{ $sidebarBadges['approval'] }}</span>
                                         @endif
-                                        <span class="menu-arrow"></span>
-                                    </span>
-                                    <div class="menu-sub menu-sub-accordion">
-                                        <div class="menu-item">
-                                            <a class="menu-link {{ request()->routeIs('kepala_sekolah.approval.index') ? 'active' : '' }}" href="{{ route('kepala_sekolah.approval.index') }}">
-                                                <span class="menu-icon"><i class="bi bi-list-check fs-5"></i></span>
-                                                <span class="menu-title">Daftar Pengajuan</span>
-                                            </a>
-                                        </div>
-                                    </div>
+                                    </a>
                                 </div>
 
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}">
                                         <span class="menu-icon"><i class="bi bi-folder-symlink fs-3"></i></span>
-                                        <span class="menu-title">Dokumen & BAST</span>
+                                        <span class="menu-title">Dokumen</span>
                                     </a>
                                 </div>
 
                                 <div class="menu-item">
                                     <a class="menu-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
                                         <span class="menu-icon"><i class="bi bi-graph-up fs-3"></i></span>
-                                        <span class="menu-title">Laporan & Monitoring</span>
+                                        <span class="menu-title">Laporan</span>
                                     </a>
                                 </div>
                             @endif

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Inventaris - ' . $item->name)
-@section('header-title', 'Detail Barang Inventaris')
+@section('title', 'Detail Barang - ' . $item->name)
+@section('header-title', 'Detail Barang')
 
 @section('content')
 <div class="card border-0 shadow-sm mb-5">
@@ -107,27 +107,27 @@
 
         <div class="row g-5">
             <div class="col-lg-6">
-                <h4 class="fw-bolder mb-3"><i class="bi bi-geo-alt me-1 text-primary"></i> Riwayat Perpindahan Lokasi</h4>
+                <h4 class="fw-bolder mb-3"><i class="bi bi-geo-alt me-1 text-primary"></i> Riwayat Lokasi</h4>
                 <div class="table-responsive">
                     <table class="table table-sm table-row-bordered">
                         <thead>
                             <tr class="fw-bold text-muted fs-7">
                                 <th>Unit</th>
-                                <th>Dari Lokasi</th>
-                                <th>Ke Lokasi</th>
+                                <th>Dari</th>
+                                <th>Ke</th>
                                 <th>Waktu</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($item->locationHistories as $lh)
                                 <tr>
-                                    <td class="font-monospace">{{ $lh->assetUnit?->unit_inventory_number ?: 'Barang (keseluruhan)' }}</td>
+                                    <td class="font-monospace">{{ $lh->assetUnit?->unit_inventory_number ?: 'Semua' }}</td>
                                     <td>{{ $lh->fromLocation?->name ?: '-' }}</td>
                                     <td><strong class="text-primary">{{ $lh->toLocation->name }}</strong></td>
                                     <td>{{ $lh->moved_at->format('d/m/Y H:i') }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-muted">Belum ada riwayat mutasi lokasi.</td></tr>
+                                <tr><td colspan="4" class="text-muted">Belum ada riwayat pindah lokasi.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -135,27 +135,27 @@
             </div>
 
             <div class="col-lg-6">
-                <h4 class="fw-bolder mb-3"><i class="bi bi-activity me-1 text-warning"></i> Riwayat Perubahan Kondisi</h4>
+                <h4 class="fw-bolder mb-3"><i class="bi bi-activity me-1 text-warning"></i> Riwayat Kondisi</h4>
                 <div class="table-responsive">
                     <table class="table table-sm table-row-bordered">
                         <thead>
                             <tr class="fw-bold text-muted fs-7">
                                 <th>Unit</th>
-                                <th>Status Lama</th>
-                                <th>Status Baru</th>
+                                <th>Dari</th>
+                                <th>Ke</th>
                                 <th>Waktu</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($item->conditionHistories as $ch)
                                 <tr>
-                                    <td class="font-monospace">{{ $ch->assetUnit?->unit_inventory_number ?: 'Barang (keseluruhan)' }}</td>
+                                    <td class="font-monospace">{{ $ch->assetUnit?->unit_inventory_number ?: 'Semua' }}</td>
                                     <td class="text-capitalize">{{ str_replace('_', ' ', $ch->from_condition) }}</td>
                                     <td class="text-capitalize fw-bold text-dark">{{ str_replace('_', ' ', $ch->to_condition) }}</td>
                                     <td>{{ $ch->recorded_at->format('d/m/Y H:i') }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-muted">Belum ada riwayat pergantian kondisi.</td></tr>
+                                <tr><td colspan="4" class="text-muted">Belum ada riwayat kondisi.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -165,7 +165,7 @@
     </div>
     <div class="card-footer">
         <a href="{{ route('kajur.inventory.index') }}" class="btn btn-light">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Inventaris
+            <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
     </div>
 </div>

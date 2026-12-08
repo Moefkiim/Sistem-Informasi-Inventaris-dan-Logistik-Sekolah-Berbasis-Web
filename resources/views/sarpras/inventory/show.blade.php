@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Barang - ' . $item->name)
-@section('header-title', 'Detail & Manajemen Histori Barang')
+@section('title', 'Detail Barang - ' . $item->name)
+@section('header-title', 'Detail Barang')
 
 @section('content')
 <div class="row g-5 mb-5">
@@ -101,129 +101,140 @@
 
                 <div class="separator separator-dashed my-5"></div>
 
-                <!-- Form Pindah Lokasi -->
-                <h5 class="fw-bolder mb-3 text-dark"><i class="bi bi-geo-alt me-1 text-primary"></i> Mutasi Lokasi</h5>
-                <form action="{{ route('sarpras.inventory.updateLocation', $item) }}" method="POST" data-disable-on-submit>
-                    @csrf
-                    @if($item->isIndividual() && $item->assetUnits && $item->assetUnits->isNotEmpty())
-                        <div class="mb-3">
-                            <select name="asset_unit_id" class="form-select form-select-solid form-select-sm @error('asset_unit_id') is-invalid @enderror" required>
-                                <option value="">-- Pilih Unit Aset --</option>
-                                @foreach($item->assetUnits as $unit)
-                                    <option value="{{ $unit->id }}" {{ old('asset_unit_id') == $unit->id ? 'selected' : '' }}>{{ $unit->unit_inventory_number }}</option>
-                                @endforeach
-                            </select>
-                            @error('asset_unit_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                @php
+                    $openLoc = $errors->has('to_location_id');
+                    $openCond = $errors->has('to_condition');
+                    $openStatus = $errors->has('to_status') || $errors->has('result_condition') || $errors->has('reason');
+                @endphp
+
+                <div class="accordion accordion-icon-toggle" id="inventoryActionsAccordion">
+                    {{-- Pindah Lokasi --}}
+                    <div class="border border-gray-200 rounded mb-3">
+                        <div class="d-flex align-items-center justify-content-between p-4 cursor-pointer {{ $openLoc ? '' : 'collapsed' }}"
+                             data-bs-toggle="collapse" data-bs-target="#collapseMoveLocation" aria-expanded="{{ $openLoc ? 'true' : 'false' }}">
+                            <span class="fw-bolder text-dark fs-6"><i class="bi bi-geo-alt me-2 text-primary"></i>Pindah Lokasi</span>
+                            <i class="bi bi-chevron-down fs-7 text-muted"></i>
                         </div>
-                    @endif
-                    <div class="mb-3">
-                        <select name="to_location_id" class="form-select form-select-solid form-select-sm @error('to_location_id') is-invalid @enderror" required>
-                            <option value="">-- Pilih Lokasi Baru --</option>
-                            @foreach($locations as $loc)
-                                <option value="{{ $loc->id }}" {{ old('to_location_id') == $loc->id ? 'selected' : '' }} {{ $item->location_id == $loc->id ? 'disabled' : '' }}>
-                                    {{ $loc->name }} ({{ $loc->code }})
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('to_location_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="mb-3">
-                        <input type="text" name="notes" value="{{ old('notes') }}" class="form-control form-control-solid form-control-sm @error('notes') is-invalid @enderror" placeholder="Alasan perpindahan lokasi...">
-                        @error('notes')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-primary w-100">Catat Mutasi Lokasi</button>
-                </form>
-
-                <div class="separator separator-dashed my-5"></div>
-
-                <!-- Form Update Kondisi Fisik -->
-                <h5 class="fw-bolder mb-3 text-dark"><i class="bi bi-activity me-1 text-warning"></i> Ubah Kondisi Fisik</h5>
-                <form action="{{ route('sarpras.inventory.updateCondition', $item) }}" method="POST" data-disable-on-submit>
-                    @csrf
-                    @if($item->isIndividual() && $item->assetUnits && $item->assetUnits->isNotEmpty())
-                        <div class="mb-3">
-                            <select name="asset_unit_id" class="form-select form-select-solid form-select-sm @error('asset_unit_id') is-invalid @enderror" required>
-                                <option value="">-- Pilih Unit Aset --</option>
-                                @foreach($item->assetUnits as $unit)
-                                    <option value="{{ $unit->id }}" {{ old('asset_unit_id') == $unit->id ? 'selected' : '' }}>{{ $unit->unit_inventory_number }}</option>
-                                @endforeach
-                            </select>
-                            @error('asset_unit_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    @endif
-                    <div class="mb-3">
-                        <select name="to_condition" class="form-select form-select-solid form-select-sm @error('to_condition') is-invalid @enderror" required>
-                            @foreach(\App\Support\AssetCondition::all() as $value => $label)
-                                <option value="{{ $value }}" {{ old('to_condition', $item->current_condition) === $value ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        @error('to_condition')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="mb-3">
-                        <input type="text" name="notes" value="{{ old('notes') }}" class="form-control form-control-solid form-control-sm @error('notes') is-invalid @enderror" placeholder="Catatan kondisi fisik baru...">
-                        @error('notes')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-warning w-100 text-dark">Simpan Riwayat Kondisi</button>
-                </form>
-
-                @if($item->isIndividual() && $item->assetUnits && $item->assetUnits->isNotEmpty())
-                <div class="separator separator-dashed my-5"></div>
-
-                <!-- Siklus Status Unit (tombol aksi sesuai transisi yang diizinkan) -->
-                <h5 class="fw-bolder mb-1 text-dark"><i class="bi bi-sliders me-1 text-primary"></i> Siklus Status Unit</h5>
-                <p class="text-muted fs-7 mb-3">Pilih aksi sesuai transisi yang diizinkan. Setiap perubahan wajib memberi alasan dan tercatat otomatis di riwayat status. Hanya Sarpras yang dapat mengubah status.</p>
-
-                <div class="d-flex flex-column gap-3">
-                    @foreach($item->assetUnits as $unit)
-                        <div class="border border-gray-300 border-dashed rounded p-3">
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                <div>
-                                    <span class="fw-bolder font-monospace">{{ $unit->unit_inventory_number }}</span>
-                                    <x-condition-badge :condition="$unit->current_condition" class="ms-2" />
-                                    <x-unit-status-badge :status="$unit->current_status" class="ms-1" />
-                                </div>
-                                <div class="d-flex flex-wrap gap-2 justify-content-end">
-                                    @if($unit->current_status === 'dipinjam')
-                                        <span class="text-muted fs-7 align-self-center">
-                                            <i class="bi bi-hourglass-split me-1"></i> Selesaikan pengembalian peminjaman terlebih dahulu
-                                        </span>
-                                    @elseif($unit->current_status === 'disposed')
-                                        <span class="text-muted fs-7 align-self-center">
-                                            <i class="bi bi-lock me-1"></i> Status final (tidak dapat diubah)
-                                        </span>
-                                    @else
-                                        @foreach(\App\Models\AssetUnit::STATUS_TRANSITIONS[$unit->current_status] ?? [] as $to)
-                                            <button type="button"
-                                                class="btn btn-sm {{ $to === 'disposed' ? 'btn-light-danger' : 'btn-light-primary' }} btn-status-action"
-                                                data-bs-toggle="modal" data-bs-target="#statusUnitModal"
-                                                data-unit-id="{{ $unit->id }}"
-                                                data-unit-label="{{ $unit->unit_inventory_number }}"
-                                                data-from-status="{{ $unit->current_status }}"
-                                                data-to-status="{{ $to }}"
-                                                data-from-label="{{ \App\Models\AssetUnit::STATUS_LABELS[$unit->current_status] ?? $unit->current_status }}"
-                                                data-to-label="{{ \App\Models\AssetUnit::STATUS_LABELS[$to] ?? $to }}">
-                                                <i class="bi bi-arrow-right-circle me-1"></i> {{ \App\Models\AssetUnit::STATUS_LABELS[$to] ?? $to }}
-                                            </button>
+                        <div id="collapseMoveLocation" class="collapse {{ $openLoc ? 'show' : '' }} px-4 pb-4" data-bs-parent="#inventoryActionsAccordion">
+                            <form action="{{ route('sarpras.inventory.updateLocation', $item) }}" method="POST" data-disable-on-submit>
+                                @csrf
+                                @if($item->isIndividual() && $item->assetUnits && $item->assetUnits->isNotEmpty())
+                                    <div class="mb-3">
+                                        <select name="asset_unit_id" class="form-select form-select-solid form-select-sm @error('asset_unit_id') is-invalid @enderror" required>
+                                            <option value="">Pilih unit aset</option>
+                                            @foreach($item->assetUnits as $unit)
+                                                <option value="{{ $unit->id }}" {{ old('asset_unit_id') == $unit->id ? 'selected' : '' }}>{{ $unit->unit_inventory_number }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('asset_unit_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                @endif
+                                <div class="mb-3">
+                                    <select name="to_location_id" class="form-select form-select-solid form-select-sm @error('to_location_id') is-invalid @enderror" required>
+                                        <option value="">Pilih lokasi baru</option>
+                                        @foreach($locations as $loc)
+                                            <option value="{{ $loc->id }}" {{ old('to_location_id') == $loc->id ? 'selected' : '' }} {{ $item->location_id == $loc->id ? 'disabled' : '' }}>
+                                                {{ $loc->name }} ({{ $loc->code }})
+                                            </option>
                                         @endforeach
-                                    @endif
+                                    </select>
+                                    @error('to_location_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
+                                <div class="mb-3">
+                                    <input type="text" name="notes" value="{{ old('notes') }}" class="form-control form-control-solid form-control-sm @error('notes') is-invalid @enderror" placeholder="Alasan perpindahan">
+                                    @error('notes')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary w-100">Simpan</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    {{-- Ubah Kondisi --}}
+                    <div class="border border-gray-200 rounded mb-3">
+                        <div class="d-flex align-items-center justify-content-between p-4 cursor-pointer {{ $openCond ? '' : 'collapsed' }}"
+                             data-bs-toggle="collapse" data-bs-target="#collapseChangeCondition" aria-expanded="{{ $openCond ? 'true' : 'false' }}">
+                            <span class="fw-bolder text-dark fs-6"><i class="bi bi-activity me-2 text-warning"></i>Ubah Kondisi</span>
+                            <i class="bi bi-chevron-down fs-7 text-muted"></i>
+                        </div>
+                        <div id="collapseChangeCondition" class="collapse {{ $openCond ? 'show' : '' }} px-4 pb-4" data-bs-parent="#inventoryActionsAccordion">
+                            <form action="{{ route('sarpras.inventory.updateCondition', $item) }}" method="POST" data-disable-on-submit>
+                                @csrf
+                                @if($item->isIndividual() && $item->assetUnits && $item->assetUnits->isNotEmpty())
+                                    <div class="mb-3">
+                                        <select name="asset_unit_id" class="form-select form-select-solid form-select-sm @error('asset_unit_id') is-invalid @enderror" required>
+                                            <option value="">Pilih unit aset</option>
+                                            @foreach($item->assetUnits as $unit)
+                                                <option value="{{ $unit->id }}" {{ old('asset_unit_id') == $unit->id ? 'selected' : '' }}>{{ $unit->unit_inventory_number }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('asset_unit_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                @endif
+                                <div class="mb-3">
+                                    <select name="to_condition" class="form-select form-select-solid form-select-sm @error('to_condition') is-invalid @enderror" required>
+                                        @foreach(\App\Support\AssetCondition::all() as $value => $label)
+                                            <option value="{{ $value }}" {{ old('to_condition', $item->current_condition) === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('to_condition')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="mb-3">
+                                    <input type="text" name="notes" value="{{ old('notes') }}" class="form-control form-control-solid form-control-sm @error('notes') is-invalid @enderror" placeholder="Catatan kondisi baru">
+                                    @error('notes')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-warning w-100 text-dark">Simpan</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    @if($item->isIndividual() && $item->assetUnits && $item->assetUnits->isNotEmpty())
+                    {{-- Status Unit --}}
+                    <div class="border border-gray-200 rounded">
+                        <div class="d-flex align-items-center justify-content-between p-4 cursor-pointer {{ $openStatus ? '' : 'collapsed' }}"
+                             data-bs-toggle="collapse" data-bs-target="#collapseUnitStatus" aria-expanded="{{ $openStatus ? 'true' : 'false' }}">
+                            <span class="fw-bolder text-dark fs-6"><i class="bi bi-sliders me-2 text-primary"></i>Status Unit</span>
+                            <i class="bi bi-chevron-down fs-7 text-muted"></i>
+                        </div>
+                        <div id="collapseUnitStatus" class="collapse {{ $openStatus ? 'show' : '' }} px-4 pb-4" data-bs-parent="#inventoryActionsAccordion">
+                            <p class="text-muted fs-8 mb-3">Setiap perubahan status wajib disertai alasan.</p>
+                            <div class="d-flex flex-column gap-3">
+                                @foreach($item->assetUnits as $unit)
+                                    <div class="border border-gray-300 border-dashed rounded p-3">
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                            <div>
+                                                <span class="fw-bolder font-monospace">{{ $unit->unit_inventory_number }}</span>
+                                                <x-condition-badge :condition="$unit->current_condition" class="ms-2" />
+                                                <x-unit-status-badge :status="$unit->current_status" class="ms-1" />
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                                @if($unit->current_status === 'dipinjam')
+                                                    <span class="badge badge-light-info">Sedang dipinjam</span>
+                                                @elseif($unit->current_status === 'disposed')
+                                                    <span class="badge badge-light-secondary">Final</span>
+                                                @else
+                                                    @foreach(\App\Models\AssetUnit::STATUS_TRANSITIONS[$unit->current_status] ?? [] as $to)
+                                                        <button type="button"
+                                                            class="btn btn-sm {{ $to === 'disposed' ? 'btn-light-danger' : 'btn-light-primary' }} btn-status-action"
+                                                            data-bs-toggle="modal" data-bs-target="#statusUnitModal"
+                                                            data-unit-id="{{ $unit->id }}"
+                                                            data-unit-label="{{ $unit->unit_inventory_number }}"
+                                                            data-from-status="{{ $unit->current_status }}"
+                                                            data-to-status="{{ $to }}"
+                                                            data-from-label="{{ \App\Models\AssetUnit::STATUS_LABELS[$unit->current_status] ?? $unit->current_status }}"
+                                                            data-to-label="{{ \App\Models\AssetUnit::STATUS_LABELS[$to] ?? $to }}">
+                                                            <i class="bi bi-arrow-right-circle me-1"></i> {{ \App\Models\AssetUnit::STATUS_LABELS[$to] ?? $to }}
+                                                        </button>
+                                                    @endforeach
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
-                    @endforeach
+                    </div>
+                    @endif
                 </div>
-                @endif
             </div>
         </div>
     </div>
@@ -231,24 +242,24 @@
     <div class="col-xl-8">
         <div class="card border-0 shadow-sm mb-5">
             <div class="card-header pt-4">
-                <h4 class="fw-bolder">Audit Trail & Riwayat Mutasi</h4>
+                <h4 class="fw-bolder">Riwayat Perubahan</h4>
             </div>
             <div class="card-body">
                 <ul class="nav nav-tabs nav-line-tabs mb-5 fs-6">
                     <li class="nav-item">
-                        <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#tab_lokasi">Riwayat Lokasi</a>
+                        <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#tab_lokasi">Lokasi</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_kondisi">Riwayat Kondisi</a>
+                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_kondisi">Kondisi</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_status">Riwayat Status Unit</a>
+                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_status">Status Unit</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_masuk">Barang Masuk</a>
+                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_masuk">Masuk</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_keluar">Barang Keluar</a>
+                        <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab_keluar">Keluar</a>
                     </li>
                 </ul>
 

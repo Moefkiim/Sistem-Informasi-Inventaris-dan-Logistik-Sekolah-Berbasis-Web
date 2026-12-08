@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Akun Saya')
-@section('header-title', 'Profil & Pengaturan Akun')
+@section('header-title', 'Akun Saya')
 
 @section('content')
 <div class="row g-6">
@@ -20,7 +20,7 @@
                 <i class="bi bi-shield-lock-fill text-danger fs-2 me-4"></i>
                 <div>
                     <h5 class="text-danger fw-bolder mb-1">Perubahan Kata Sandi Diwajibkan</h5>
-                    <span>Kata sandi Anda saat ini dibuat oleh administrator atau sistem. Demi keamanan akun, Anda wajib mengubah kata sandi sebelum dapat mengakses fitur lainnya.</span>
+                    <span>Ganti kata sandi sementara sebelum mengakses fitur lain.</span>
                 </div>
             </div>
         </div>
@@ -56,21 +56,21 @@
                         <span class="fw-bold text-gray-800 font-monospace">{{ $user->username }}</span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="text-muted">Peran / Hak Akses</span>
+                        <span class="text-muted">Peran</span>
                         <span class="fw-bold text-gray-800">{{ strtoupper(str_replace('_', ' ', $user->role)) }}</span>
                     </div>
                     <div class="d-flex justify-content-between">
                         <span class="text-muted">Jurusan</span>
-                        <span class="fw-bold text-gray-800">{{ $user->departmentLabel() ?: 'Umum / Seluruh Sekolah' }}</span>
+                        <span class="fw-bold text-gray-800">{{ $user->departmentLabel() ?: 'Umum' }}</span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="text-muted">Status Akun</span>
+                        <span class="text-muted">Status</span>
                         <span class="badge badge-light-{{ $user->is_active ? 'success' : 'danger' }}">
                             {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                         </span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="text-muted">Terdaftar Sejak</span>
+                        <span class="text-muted">Bergabung</span>
                         <span class="fw-bold text-gray-800">{{ $user->created_at?->format('d M Y') ?? '—' }}</span>
                     </div>
                 </div>
@@ -93,7 +93,7 @@
                         <label class="form-label fw-bold required" for="current_password">Kata Sandi Saat Ini</label>
                         <input type="password" name="current_password" id="current_password"
                                class="form-control form-control-solid @error('current_password') is-invalid @enderror"
-                               placeholder="Masukkan kata sandi saat ini" required autocomplete="current-password">
+                               required autocomplete="current-password">
                         @error('current_password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -103,18 +103,18 @@
                         <label class="form-label fw-bold required" for="password">Kata Sandi Baru</label>
                         <input type="password" name="password" id="password"
                                class="form-control form-control-solid @error('password') is-invalid @enderror"
-                               placeholder="Minimal 8 karakter kombinasi huruf & angka" required autocomplete="new-password">
-                        <div class="form-text text-muted fs-8">Minimal 8 karakter dan harus mengandung kombinasi huruf serta angka.</div>
+                               required autocomplete="new-password">
+                        <div class="form-text text-muted fs-8">Minimal 8 karakter, kombinasi huruf dan angka.</div>
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-6">
-                        <label class="form-label fw-bold required" for="password_confirmation">Konfirmasi Kata Sandi Baru</label>
+                        <label class="form-label fw-bold required" for="password_confirmation">Konfirmasi Kata Sandi</label>
                         <input type="password" name="password_confirmation" id="password_confirmation"
                                class="form-control form-control-solid @error('password_confirmation') is-invalid @enderror"
-                               placeholder="Ulangi kata sandi baru" required autocomplete="new-password">
+                               required autocomplete="new-password">
                         @error('password_confirmation')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -122,7 +122,7 @@
 
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary px-6">
-                            <i class="bi bi-check-lg me-1"></i> Simpan Kata Sandi
+                            <i class="bi bi-check-lg me-1"></i> Simpan
                         </button>
                     </div>
                 </form>

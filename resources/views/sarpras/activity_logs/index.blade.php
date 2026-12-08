@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Riwayat Aktivitas')
-@section('header-title', 'Audit Trail')
+@section('header-title', 'Riwayat Aktivitas')
 
 @php
     use Illuminate\Support\Arr;
@@ -35,16 +35,11 @@
 @endpush
 
 @section('content')
-<x-page-header
-    title="Riwayat Aktivitas"
-    description="Jejak audit perubahan data inventaris, pengajuan, dan peminjaman." />
-
-<div class="alert alert-dismissible bg-light-primary border border-primary border-dashed d-flex align-items-center p-5 mb-5">
-    <i class="bi bi-shield-lock-fill fs-2 text-primary me-4"></i>
-    <div class="fs-7 text-gray-700">
-        Catatan ini bersifat <strong>append-only</strong> — hanya dapat dibaca, tidak dapat diubah atau dihapus melalui antarmuka.
-    </div>
-</div>
+<x-page-header title="Riwayat Aktivitas">
+    <span class="badge badge-light-primary fw-bold px-3 py-2">
+        <i class="bi bi-shield-lock-fill me-1 text-primary"></i> Catatan Permanen (Hanya Baca)
+    </span>
+</x-page-header>
 
 {{-- Kartu Filter --}}
 <div class="card border-0 shadow-sm mb-5">

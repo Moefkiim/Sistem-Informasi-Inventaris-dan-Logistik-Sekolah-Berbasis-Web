@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Pengguna')
-@section('header-title', 'Manajemen Pengguna Sistem')
+@section('title', 'Pengguna')
+@section('header-title', 'Pengguna')
 
 @section('content')
 <div class="row g-5">
     <div class="col-xl-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header pt-6">
-                <h4 class="fw-bolder">Tambah Pengguna Baru</h4>
+                <h4 class="fw-bolder">Tambah Pengguna</h4>
             </div>
             <form action="{{ route('sarpras.users.store') }}" method="POST" data-disable-on-submit>
                 @csrf
@@ -33,25 +33,25 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Password Awal</label>
-                        <input type="password" name="password" class="form-control form-control-solid @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter (huruf & angka)" required>
-                        <div class="form-text text-muted fs-8">Minimal 8 karakter dan harus mengandung kombinasi huruf serta angka. Pengguna wajib menggantinya saat login pertama.</div>
+                        <label class="form-label fw-bold required">Kata Sandi Awal</label>
+                        <input type="password" name="password" class="form-control form-control-solid @error('password') is-invalid @enderror" required>
+                        <div class="form-text text-muted fs-8">Min. 8 karakter (huruf &amp; angka); wajib diganti saat login pertama.</div>
                         @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Peran (Role)</label>
+                        <label class="form-label fw-bold required">Peran</label>
                         <select name="role" class="form-select form-select-solid @error('role') is-invalid @enderror" required>
-                            <option value="kajur" {{ old('role') == 'kajur' ? 'selected' : '' }}>Kajur (Kepala Kejuruan)</option>
-                            <option value="sarpras" {{ old('role') == 'sarpras' ? 'selected' : '' }}>Sarpras (Operator & Logistik)</option>
+                            <option value="kajur" {{ old('role') == 'kajur' ? 'selected' : '' }}>Kajur</option>
+                            <option value="sarpras" {{ old('role') == 'sarpras' ? 'selected' : '' }}>Sarpras</option>
                         </select>
                         @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Jurusan (Wajib jika role Kajur)</label>
+                        <label class="form-label fw-bold">Jurusan <span class="text-muted fw-normal fs-8">(wajib untuk Kajur)</span></label>
                         <select name="department" class="form-select form-select-solid @error('department') is-invalid @enderror">
-                            <option value="">— Pilih Jurusan —</option>
+                            <option value="">Pilih jurusan</option>
                             @foreach(config('departments') as $code => $name)
                                 <option value="{{ $code }}" {{ old('department') == $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>
                             @endforeach
@@ -60,7 +60,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-person-plus me-1"></i> Daftarkan Pengguna
+                        <i class="bi bi-person-plus me-1"></i> Tambah
                     </button>
                 </div>
             </form>
@@ -70,7 +70,7 @@
     <div class="col-xl-8">
         <div class="card border-0 shadow-sm">
             <div class="card-header border-0 pt-6">
-                <h3 class="fw-bolder">Daftar Akun Pengguna</h3>
+                <h3 class="fw-bolder">Daftar Pengguna</h3>
             </div>
             <div class="card-body pt-0">
                 <div class="table-responsive">

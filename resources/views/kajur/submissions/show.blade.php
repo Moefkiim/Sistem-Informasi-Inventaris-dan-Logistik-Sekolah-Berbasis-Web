@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Pengajuan - ' . $submission->submission_number)
-@section('header-title', 'Detail Permohonan Pengajuan')
+@section('header-title', 'Detail Pengajuan')
 
 @section('content')
 <div class="card border-0 shadow-sm mb-5">
@@ -61,9 +61,9 @@
 
         @if($submission->sarpras_notes)
             <div class="alert alert-light-primary p-4 mb-4">
-                <div class="fw-bolder text-primary">Catatan Telaah Sarpras:</div>
+                <div class="fw-bolder text-primary">Catatan Sarpras:</div>
                 <div>{{ $submission->sarpras_notes }}</div>
-                <div class="text-muted fs-8 mt-1">Ditinjau oleh: {{ $submission->sarprasUser?->name }} ({{ $submission->reviewed_at?->format('d/m/Y H:i') }})</div>
+                <div class="text-muted fs-8 mt-1">Diperiksa oleh: {{ $submission->sarprasUser?->name }} ({{ $submission->reviewed_at?->format('d/m/Y H:i') }})</div>
             </div>
         @endif
 
@@ -170,24 +170,24 @@
     </div>
     <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-3">
         <a href="{{ route('kajur.submissions.index') }}" class="btn btn-light">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+            <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
 
         @if($submission->isDraft())
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('kajur.submissions.edit', $submission) }}" class="btn btn-light-warning">
-                    <i class="bi bi-pencil me-1"></i> Edit Draft
+                    <i class="bi bi-pencil me-1"></i> Edit
                 </a>
                 <form action="{{ route('kajur.submissions.cancel', $submission) }}" method="POST" data-disable-on-submit>
                     @csrf
-                    <button type="submit" class="btn btn-light-danger" data-confirm-delete="Apakah Anda yakin ingin membatalkan draf pengajuan ini? Tindakan ini tidak dapat diurungkan.">
-                        Batalkan Draft
+                    <button type="submit" class="btn btn-light-danger" data-confirm-delete="Batalkan draf pengajuan ini? Tindakan ini tidak dapat diurungkan.">
+                        Batalkan
                     </button>
                 </form>
                 <form action="{{ route('kajur.submissions.submitDraft', $submission) }}" method="POST" data-disable-on-submit>
                     @csrf
-                    <button type="submit" class="btn btn-primary" data-confirm="Apakah Anda yakin ingin mengirimkan pengajuan ini ke pihak Sarpras? Pengajuan tidak dapat diubah lagi setelah dikirim.">
-                        <i class="bi bi-send me-1"></i> Kirim ke Sarpras
+                    <button type="submit" class="btn btn-primary" data-confirm="Kirim pengajuan ini ke Sarpras? Draf tidak bisa diubah setelah dikirim.">
+                        <i class="bi bi-send me-1"></i> Kirim
                     </button>
                 </form>
             </div>

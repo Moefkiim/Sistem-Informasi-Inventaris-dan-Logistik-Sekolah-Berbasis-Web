@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Semua Notifikasi')
+@section('title', 'Notifikasi')
 @section('header-title', 'Notifikasi')
 
 @section('content')
-<x-page-header title="Semua Notifikasi" description="Riwayat pemberitahuan pengajuan untuk akun Anda.">
+<x-page-header title="Notifikasi">
     @slot('actions')
         @if($notifications->contains(fn ($n) => $n->read_at === null))
             <form action="{{ route('notifications.read_all') }}" method="POST" data-disable-on-submit>
                 @csrf
                 <button type="submit" class="btn btn-sm btn-light-primary fw-bolder">
-                    <i class="bi bi-check2-all me-1"></i> Tandai semua dibaca
+                    <i class="bi bi-check2-all me-1"></i> Tandai Dibaca
                 </button>
             </form>
         @endif

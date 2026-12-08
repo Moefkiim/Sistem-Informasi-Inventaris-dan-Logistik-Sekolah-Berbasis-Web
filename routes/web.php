@@ -13,6 +13,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RootRedirectController;
 use App\Http\Controllers\Sarpras\ActivityLogController;
 use App\Http\Controllers\Sarpras\InventoryImportController;
+use App\Http\Controllers\Sarpras\KibBController;
 use App\Http\Controllers\Sarpras\LoanController;
 use App\Http\Controllers\Sarpras\LocationController;
 use App\Http\Controllers\Sarpras\LogisticsController;
@@ -152,6 +153,16 @@ Route::middleware(['auth', 'role', 'password.changed'])->group(function () {
 
         // Audit Trail / Activity Log (Hanya baca, tidak bisa dihapus via UI)
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity_logs.index');
+
+        // Modul Kartu Inventaris Barang (KIB)
+        Route::prefix('kib')->name('kib.')->group(function () {
+            Route::get('/b', [KibBController::class, 'index'])->name('b.index');
+            Route::get('/b/create', [KibBController::class, 'create'])->name('b.create');
+            Route::post('/b', [KibBController::class, 'store'])->name('b.store');
+            Route::get('/b/{kibB}/edit', [KibBController::class, 'edit'])->name('b.edit');
+            Route::put('/b/{kibB}', [KibBController::class, 'update'])->name('b.update');
+            Route::delete('/b/{kibB}', [KibBController::class, 'destroy'])->name('b.destroy');
+        });
 
         // Alias area untuk backward compatibility
         Route::get('/area', RedirectToRouteController::class)->defaults('to', 'sarpras.inventory.index')->name('area');

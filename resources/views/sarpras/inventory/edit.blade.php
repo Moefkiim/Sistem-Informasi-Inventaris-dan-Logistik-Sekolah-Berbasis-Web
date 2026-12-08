@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('title', 'Edit Barang - ' . $item->name)
-@section('header-title', 'Edit Master Data Barang')
+@section('header-title', 'Edit Barang')
 
 @section('content')
 <div class="card border-0 shadow-sm">
     <div class="card-header pt-6">
-        <h3 class="fw-bolder">Edit Master Data: {{ $item->name }}</h3>
+        <h3 class="fw-bolder">Edit: {{ $item->name }}</h3>
     </div>
     <form action="{{ route('sarpras.inventory.update', $item) }}" method="POST" data-disable-on-submit>
         @csrf
@@ -14,24 +14,24 @@
         <div class="card-body">
 
             {{-- Bagian 1: Identitas & Informasi Terkunci --}}
-            <h5 class="fw-bold text-primary mb-4 border-bottom pb-2">1. Identitas & Informasi Master</h5>
+            <h5 class="fw-bold text-primary mb-4 border-bottom pb-2">1. Identitas Barang</h5>
             <div class="row g-5 mb-7">
                 <div class="col-md-3">
-                    <label class="form-label fw-bold">Kode Barang (Terkunci)</label>
+                    <label class="form-label fw-bold">Kode Barang</label>
                     <input type="text" class="form-control form-control-solid font-monospace bg-light" value="{{ $item->code }}" readonly>
-                    <div class="form-text fs-8 text-muted">Kode barang bersifat unik dan permanen untuk menjaga integritas riwayat.</div>
+                    <div class="form-text fs-8 text-muted">Permanen untuk menjaga riwayat.</div>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label fw-bold">Tipe Barang (Terkunci)</label>
-                    <input type="text" class="form-control form-control-solid bg-light" value="{{ $item->item_type === 'individual' ? 'Aset Individual' : 'Stok / Consumable' }}" readonly>
+                    <label class="form-label fw-bold">Tipe Barang</label>
+                    <input type="text" class="form-control form-control-solid bg-light" value="{{ $item->item_type === 'individual' ? 'Aset Individual' : 'Habis Pakai' }}" readonly>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label fw-bold">Stok Saat Ini (Terkunci)</label>
+                    <label class="form-label fw-bold">Stok Saat Ini</label>
                     <div class="input-group">
                         <input type="text" class="form-control form-control-solid bg-light fw-bold text-primary" value="{{ $item->stock }}" readonly>
                         <span class="input-group-text bg-light border-0">{{ $item->unit }}</span>
                     </div>
-                    <div class="form-text fs-8 text-muted">Perubahan stok hanya dapat dilakukan melalui menu Logistik.</div>
+                    <div class="form-text fs-8 text-muted">Ubah stok melalui menu Logistik.</div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label fw-bold">No. Inventaris Aset</label>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Putusan Pengajuan - ' . $submission->submission_number)
-@section('header-title', 'Tinjauan Eksekutif & Keputusan')
+@section('title', 'Keputusan Pengajuan - ' . $submission->submission_number)
+@section('header-title', 'Keputusan Pengajuan')
 
 @section('content')
 <div class="card border-0 shadow-sm mb-5">
@@ -32,12 +32,12 @@
         </div>
 
         <div class="alert alert-light-primary p-4 mb-5 border border-primary">
-            <div class="fw-bolder text-primary">Rekomendasi & Hasil Telaah Sarpras:</div>
+            <div class="fw-bolder text-primary">Catatan Sarpras:</div>
             <div class="mt-1">{{ $submission->sarpras_notes }}</div>
             <div class="text-muted fs-8 mt-1">Diperiksa oleh: {{ $submission->sarprasUser?->name }} ({{ $submission->reviewed_at?->format('d/m/Y H:i') }})</div>
         </div>
 
-        <h4 class="fw-bolder mt-6 mb-4">Rincian Item Barang yang Diajukan</h4>
+        <h4 class="fw-bolder mt-6 mb-4">Daftar Item</h4>
         <div class="table-responsive mb-5">
             <table class="table table-row-bordered align-middle gy-4">
                 <thead class="bg-light">
@@ -135,19 +135,19 @@
                 <form action="{{ route('kepala_sekolah.approval.decide', $submission) }}" method="POST" data-disable-on-submit>
                     @csrf
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Catatan / Arahan Kepala Sekolah</label>
-                        <textarea name="principal_notes" id="principalNotes" class="form-control @error('principal_notes') is-invalid @enderror" rows="3" placeholder="Tuliskan arahan pelaksanaan pengadaan barang...">{{ old('principal_notes') }}</textarea>
-                        <div class="form-text text-muted fs-8">Wajib diisi (minimal 10 karakter) saat menolak pengajuan.</div>
+                        <label class="form-label fw-bold">Catatan Kepala Sekolah</label>
+                        <textarea name="principal_notes" id="principalNotes" class="form-control @error('principal_notes') is-invalid @enderror" rows="3" placeholder="Arahan pelaksanaan atau alasan penolakan...">{{ old('principal_notes') }}</textarea>
+                        <div class="form-text text-muted fs-8">Wajib minimal 10 karakter saat menolak.</div>
                         @error('principal_notes')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="d-flex justify-content-end gap-3">
-                        <button type="submit" name="action" value="reject" class="btn btn-danger js-submit-action" data-action="reject" data-confirm-delete="Apakah Anda yakin ingin MENOLAK pengajuan ini? Pastikan alasan/catatan arahan penolakan sudah diisi.">
-                            <i class="bi bi-x-circle me-1"></i> Tolak Pengajuan
+                        <button type="submit" name="action" value="reject" class="btn btn-danger js-submit-action" data-action="reject" data-confirm-delete="Tolak pengajuan ini? Pastikan alasan penolakan sudah diisi.">
+                            <i class="bi bi-x-circle me-1"></i> Tolak
                         </button>
-                        <button type="submit" name="action" value="approve" class="btn btn-success js-submit-action" data-action="approve" data-confirm="Apakah Anda yakin ingin MENYETUJUI pengajuan inventaris ini?">
-                            <i class="bi bi-check-circle me-1"></i> Setujui Pengajuan (Approve)
+                        <button type="submit" name="action" value="approve" class="btn btn-success js-submit-action" data-action="approve" data-confirm="Setujui pengajuan ini?">
+                            <i class="bi bi-check-circle me-1"></i> Setujui
                         </button>
                     </div>
                 </form>
@@ -170,15 +170,9 @@
         @else
             <div class="separator separator-dashed my-6"></div>
             <div class="alert alert-light-warning p-4">
-                <strong>Belum ada keputusan.</strong>
-                Pengajuan berstatus <span class="text-uppercase fw-bold">{{ $submission->status }}</span>
-                @if($submission->status === 'draft' || $submission->status === 'submitted')
-                    , sehingga masih menunggu pemeriksaan Sarpras sebelum dapat diputuskan oleh Kepala Sekolah.
-                @elseif($submission->status === 'cancelled')
-                    karena dibatalkan, sehingga tidak memerlukan keputusan Kepala Sekolah.
-                @endif
-                . Kepala Sekolah baru dapat menyetujui atau menolak setelah pengajuan berstatus
-                <span class="text-uppercase fw-bold">reviewed_sarpras</span>.
+                <strong>Belum dapat diputuskan.</strong>
+                Status saat ini: <x-submission-status-badge :status="$submission->status" />.
+                Keputusan tersedia setelah berstatus <strong>Diperiksa Sarpras</strong>.
             </div>
         @endif
 
@@ -190,7 +184,7 @@
     </div>
     <div class="card-footer">
         <a href="{{ route('kepala_sekolah.approval.index') }}" class="btn btn-light">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+            <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
     </div>
 </div>

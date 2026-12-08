@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Tinjauan Pengajuan Sarpras')
-@section('header-title', 'Pengajuan Masuk dari Kajur')
+@section('title', 'Pengajuan')
+@section('header-title', 'Pengajuan')
 
 @section('content')
 <div class="card border-0 shadow-sm">
     <div class="card-header border-0 pt-6">
         <div class="card-title">
-            <h3 class="fw-bolder">Daftar & Pemrosesan Pengajuan Barang</h3>
+            <h3 class="fw-bolder">Daftar Pengajuan</h3>
         </div>
     </div>
     <div class="card-body pt-0">
@@ -60,11 +60,11 @@
                 <div class="col-12 d-flex justify-content-end gap-2 mt-2">
                     @if($search || $status || $department || $startDate || $endDate)
                         <a href="{{ route('sarpras.submissions.index') }}" class="btn btn-sm btn-light">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filter
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
                         </a>
                     @endif
                     <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="bi bi-filter me-1"></i> Terapkan Filter
+                        <i class="bi bi-filter me-1"></i> Filter
                     </button>
                 </div>
             </div>
@@ -98,7 +98,7 @@
                             <td>{{ $sub->created_at->format('d/m/Y H:i') }}</td>
                             <td class="text-end">
                                 <a href="{{ route('sarpras.submissions.show', $sub) }}" class="btn btn-sm btn-light btn-active-light-primary">
-                                    {{ $sub->status === 'submitted' ? 'Periksa Pengajuan' : 'Lihat Detail' }}
+                                    {{ $sub->status === 'submitted' ? 'Periksa' : 'Detail' }}
                                 </a>
                             </td>
                         </tr>

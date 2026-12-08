@@ -1,17 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Dokumen Terlampir')
-@section('header-title', 'Manajemen Dokumen Terlampir')
+@section('title', 'Dokumen')
+@section('header-title', 'Dokumen')
 
 @section('content')
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-6 gap-3">
-    <div>
-        <h2 class="fw-bolder mb-1">Manajemen Dokumen</h2>
-        <p class="text-muted fs-7 mb-0">Daftar berkas pendukung, nota pengadaan, BAST, dan dokumen inventaris.</p>
-    </div>
+    <h2 class="fw-bolder mb-0">Dokumen</h2>
     @if(!auth()->user()->isKepalaSekolah())
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
-            <i class="bi bi-cloud-arrow-up me-2"></i> Unggah Dokumen
+            <i class="bi bi-cloud-arrow-up me-2"></i> Unggah
         </button>
     @endif
 </div>
@@ -19,7 +16,7 @@
 <!-- Filter Kategori -->
 <div class="card border-0 shadow-sm mb-5">
     <div class="card-body py-4 d-flex flex-wrap align-items-center gap-2">
-        <span class="text-muted fw-bold me-2 fs-7">Filter Kategori:</span>
+        <span class="text-muted fw-bold me-2 fs-7">Kategori:</span>
         <a href="{{ route('documents.index') }}" class="btn btn-sm {{ !request('category') ? 'btn-primary' : 'btn-light' }}">Semua</a>
         @foreach(['Nota', 'BAST', 'Surat Bantuan', 'Foto', 'Umum'] as $cat)
             <a href="{{ route('documents.index', ['category' => $cat]) }}" class="btn btn-sm {{ request('category') == $cat ? 'btn-primary' : 'btn-light' }}">{{ $cat }}</a>
@@ -106,33 +103,33 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fw-bolder" id="uploadModalLabel">Unggah Dokumen Baru</h5>
+                <h5 class="modal-title fw-bolder" id="uploadModalLabel">Unggah Dokumen</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data" data-disable-on-submit>
                 @csrf
                 <div class="modal-body">
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Judul Dokumen</label>
-                        <input type="text" name="title" required placeholder="Contoh: BAST Pengadaan Lab RPL 2026" class="form-control form-control-solid" value="{{ old('title') }}">
+                        <label class="form-label fw-bold required">Judul</label>
+                        <input type="text" name="title" required placeholder="BAST Lab RPL 2026" class="form-control form-control-solid" value="{{ old('title') }}">
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label fw-bold required">Kategori</label>
                         <select name="category" required class="form-select form-select-solid">
-                            <option value="Nota" {{ old('category') == 'Nota' ? 'selected' : '' }}>Nota / Kwitansi</option>
-                            <option value="BAST" {{ old('category') == 'BAST' ? 'selected' : '' }}>BAST (Berita Acara Serah Terima)</option>
-                            <option value="Surat Bantuan" {{ old('category') == 'Surat Bantuan' ? 'selected' : '' }}>Surat Bantuan / Hibah</option>
-                            <option value="Foto" {{ old('category') == 'Foto' ? 'selected' : '' }}>Foto Fisik Barang</option>
+                            <option value="Nota" {{ old('category') == 'Nota' ? 'selected' : '' }}>Nota</option>
+                            <option value="BAST" {{ old('category') == 'BAST' ? 'selected' : '' }}>BAST</option>
+                            <option value="Surat Bantuan" {{ old('category') == 'Surat Bantuan' ? 'selected' : '' }}>Surat Bantuan</option>
+                            <option value="Foto" {{ old('category') == 'Foto' ? 'selected' : '' }}>Foto</option>
                             <option value="Umum" {{ old('category', 'Umum') == 'Umum' ? 'selected' : '' }}>Umum</option>
                         </select>
                     </div>
 
                     @if(auth()->user()->isSarpras())
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Jurusan Terkait (Opsional)</label>
+                        <label class="form-label fw-bold">Jurusan</label>
                         <select name="department" class="form-select form-select-solid">
-                            <option value="">-- Dokumen Umum (Semua Jurusan) --</option>
+                            <option value="">Umum</option>
                             @foreach(config('departments') as $code => $name)
                                 <option value="{{ $code }}" {{ old('department') == $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>
                             @endforeach
@@ -141,13 +138,14 @@
                     @endif
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Pilih Berkas File (PDF, PNG, JPG, DOCX, XLSX max 10MB)</label>
+                        <label class="form-label fw-bold required">File</label>
                         <input type="file" name="file" required class="form-control form-control-solid">
+                        <div class="form-text text-muted fs-8">Format: PDF, PNG, JPG, DOCX, XLSX · maks 10 MB.</div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Dokumen</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
                 </div>
             </form>
         </div>

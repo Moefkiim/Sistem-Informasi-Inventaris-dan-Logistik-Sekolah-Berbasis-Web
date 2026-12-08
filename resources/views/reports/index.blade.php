@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan & Rekapitulasi')
-@section('header-title', 'Laporan Inventaris & Logistik')
+@section('title', 'Laporan')
+@section('header-title', 'Laporan')
 
 @php
     use Illuminate\Support\Arr;
@@ -31,9 +31,7 @@
 @endpush
 
 @section('content')
-<x-page-header
-    title="Laporan & Rekapitulasi"
-    description="Susun laporan inventaris dan logistik, lalu ekspor ke PDF, Excel, atau cetak." />
+<x-page-header title="Laporan" />
 
 {{-- Kartu Filter --}}
 <div class="card border-0 shadow-sm mb-5 filter-card">
@@ -64,7 +62,7 @@
             </div>
 
             <div class="col-12 col-md-6 col-lg-3">
-                <label class="form-label fw-bold" for="filter-department">Filter Jurusan</label>
+                <label class="form-label fw-bold" for="filter-department">Jurusan</label>
                 @if($isKajur)
                     <div class="d-flex align-items-center gap-2 form-control form-control-solid bg-light">
                         <i class="bi bi-lock-fill text-muted"></i>

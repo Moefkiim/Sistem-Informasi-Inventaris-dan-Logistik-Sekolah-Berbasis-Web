@@ -30,9 +30,9 @@
                                 <span class="badge badge-light-primary fs-6 fw-bolder px-4 py-2">{{ $schoolName }}</span>
                             @endif
                         </div>
-                        <h1 class="fw-bolder fs-2qx text-white pb-3">Inventaris & Logistik</h1>
-                        <p class="fw-normal fs-4 text-gray-400">
-                            Sistem Informasi Terpadu Pengelolaan Sarana Prasarana dan Logistik Sekolah
+                        <h1 class="fw-bolder fs-2qx text-white pb-2">Inventaris &amp; Logistik</h1>
+                        <p class="fw-normal fs-5 text-gray-400">
+                            Pengelolaan sarana, prasarana, dan logistik sekolah.
                         </p>
                     </div>
 
@@ -53,8 +53,8 @@
                         <form class="form w-100" method="POST" action="{{ route('login') }}" data-disable-on-submit>
                             @csrf
                             <div class="text-center mb-10">
-                                <h1 class="text-dark mb-3 fw-bolder">Selamat Datang</h1>
-                                <div class="text-gray-400 fw-bold fs-6">Masuk menggunakan Username atau Email Anda</div>
+                                <h1 class="text-dark mb-2 fw-bolder">Masuk</h1>
+                                <div class="text-gray-400 fw-bold fs-6">Gunakan username atau email Anda</div>
                             </div>
 
                             @if (session('error'))
@@ -83,14 +83,14 @@
                             @endif
 
                             <div class="fv-row mb-7">
-                                <label class="form-label fs-6 fw-bolder text-dark" for="login">Username atau Email</label>
+                                <label class="form-label fs-6 fw-bolder text-dark" for="login">Username / Email</label>
                                 <input
                                     class="form-control form-control-lg form-control-solid"
                                     type="text"
                                     name="login"
                                     id="login"
                                     value="{{ old('login') }}"
-                                    placeholder="Contoh: kajur_rpl atau sarpras@sekolah.sch.id"
+                                    placeholder="kajur_rpl atau sarpras@sekolah.sch.id"
                                     required
                                     autofocus
                                     autocomplete="username"
@@ -99,7 +99,7 @@
 
                             <div class="fv-row mb-7">
                                 <div class="d-flex flex-stack mb-2">
-                                    <label class="form-label fw-bolder text-dark fs-6 mb-0" for="password">Password</label>
+                                    <label class="form-label fw-bolder text-dark fs-6 mb-0" for="password">Kata Sandi</label>
                                 </div>
                                 <div class="input-group input-group-solid">
                                     <input
@@ -107,7 +107,7 @@
                                         type="password"
                                         name="password"
                                         id="password"
-                                        placeholder="Masukkan kata sandi"
+                                        placeholder="Kata sandi"
                                         required
                                         autocomplete="current-password"
                                     />
@@ -122,12 +122,12 @@
                                     <input class="form-check-input" type="checkbox" name="remember" value="1" />
                                     <span class="form-check-label fw-bold text-gray-700 fs-6">Ingat Saya</span>
                                 </label>
-                                <div class="form-text text-muted fs-7 mt-1">Jangan centang di komputer bersama</div>
+                                <div class="form-text text-muted fs-7 mt-1">Hanya untuk perangkat pribadi</div>
                             </div>
 
                             <div class="text-center">
                                 <button type="submit" class="btn btn-lg btn-primary w-100 mb-5">
-                                    <span class="indicator-label">Masuk ke Sistem</span>
+                                    <span class="indicator-label">Masuk</span>
                                 </button>
                             </div>
                         </form>

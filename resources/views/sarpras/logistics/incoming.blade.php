@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Logistik Barang Masuk')
-@section('header-title', 'Pencatatan Barang Masuk')
+@section('title', 'Barang Masuk')
+@section('header-title', 'Barang Masuk')
 
 @section('content')
 <div class="row g-5">
     <div class="col-xl-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header pt-6">
-                <h4 class="fw-bolder">Catat Transaksi Masuk</h4>
+                <h4 class="fw-bolder">Catat Masuk</h4>
             </div>
             <form action="{{ route('sarpras.logistics.incoming.store') }}" method="POST" data-disable-on-submit>
                 @csrf

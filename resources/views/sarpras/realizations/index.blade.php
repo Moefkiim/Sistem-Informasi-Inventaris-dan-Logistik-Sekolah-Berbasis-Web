@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Siap Direalisasi - Sarpras')
-@section('header-title', 'Pengajuan Siap Direalisasi')
+@section('title', 'Realisasi Pengajuan')
+@section('header-title', 'Realisasi Pengajuan')
 
 @section('content')
 <x-page-header
-    title="Realisasi Pengajuan yang Telah Disetujui"
-    description="Pengajuan berstatus Disetujui yang menunggu dicatat sebagai Barang Masuk." />
+    title="Siap Direalisasi"
+    description="Pengajuan disetujui yang menunggu dicatat sebagai barang masuk." />
 
 @if(session('success'))
     <div class="alert alert-success d-flex align-items-center p-4 mb-5">
@@ -48,11 +48,11 @@
                 <div class="col-12 d-flex justify-content-end gap-2 mt-2">
                     @if($search || $department || $startDate || $endDate)
                         <a href="{{ route('sarpras.realizations.index') }}" class="btn btn-sm btn-light">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filter
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
                         </a>
                     @endif
                     <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="bi bi-filter me-1"></i> Terapkan Filter
+                        <i class="bi bi-filter me-1"></i> Filter
                     </button>
                 </div>
             </div>
@@ -84,7 +84,7 @@
                             <td>{{ $sub->decided_at?->format('d/m/Y H:i') ?? '-' }}</td>
                             <td class="text-end">
                                 <a href="{{ route('sarpras.submissions.realize_form', $sub) }}" class="btn btn-sm btn-primary" data-disable-on-submit>
-                                    <i class="bi bi-box-arrow-down me-1"></i> Realisasikan
+                                    <i class="bi bi-box-arrow-down me-1"></i> Realisasi
                                 </a>
                                 <a href="{{ route('sarpras.submissions.show', $sub) }}" class="btn btn-sm btn-light btn-active-light-primary">Detail</a>
                             </td>

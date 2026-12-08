@@ -7,7 +7,7 @@
 <div class="card border-0 shadow-sm">
     <div class="card-header border-0 pt-6">
         <div class="card-title">
-            <h3 class="fw-bolder">Daftar Barang & Sarana Milik Jurusan {{ $department }}</h3>
+            <h3 class="fw-bolder">Inventaris {{ $department }}</h3>
         </div>
     </div>
     <div class="card-body pt-0">
@@ -62,11 +62,11 @@
                 <div class="col-12 d-flex justify-content-end gap-2 mt-2">
                     @if($search || $category || $condition || $status || $stok || $startDate || $endDate)
                         <a href="{{ route('kajur.inventory.index') }}" class="btn btn-sm btn-light">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filter
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
                         </a>
                     @endif
                     <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="bi bi-filter me-1"></i> Terapkan Filter
+                        <i class="bi bi-filter me-1"></i> Filter
                     </button>
                 </div>
             </div>
@@ -151,7 +151,7 @@
                                 @if($unitIdx === 0)
                                     <td rowspan="{{ $rowCount }}" class="text-end" style="vertical-align: middle;">
                                         <a href="{{ route('kajur.inventory.show', $item) }}" class="btn btn-sm btn-light btn-active-light-primary">
-                                            Histori & Detail
+                                            Detail
                                         </a>
                                     </td>
                                 @endif

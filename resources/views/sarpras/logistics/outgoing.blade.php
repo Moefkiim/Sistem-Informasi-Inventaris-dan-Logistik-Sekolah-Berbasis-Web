@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Logistik Barang Keluar')
-@section('header-title', 'Pencatatan Barang Keluar')
+@section('title', 'Barang Keluar')
+@section('header-title', 'Barang Keluar')
 
 @section('content')
 <div class="row g-5">
     <div class="col-xl-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header pt-6">
-                <h4 class="fw-bolder">Catat Transaksi Keluar</h4>
+                <h4 class="fw-bolder">Catat Keluar</h4>
             </div>
             <form action="{{ route('sarpras.logistics.outgoing.store') }}" method="POST" data-disable-on-submit>
                 @csrf
@@ -50,7 +50,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-danger w-100">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> Simpan Transaksi Keluar
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Simpan
                     </button>
                 </div>
             </form>

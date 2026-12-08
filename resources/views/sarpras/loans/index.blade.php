@@ -1,18 +1,15 @@
 @extends('layouts.app')
 
 @section('title', 'Daftar Peminjaman')
-@section('header-title', 'Modul Peminjaman Barang')
+@section('header-title', 'Peminjaman Barang')
 
 @section('content')
 <div class="card border-0 shadow-sm">
     <div class="card-header border-0 pt-6">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>
-                <h3 class="fw-bolder mb-1">Daftar Peminjaman</h3>
-                <p class="text-muted mb-0">Kelola peminjaman dan pengembalian barang inventaris</p>
-            </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 w-100">
+            <h3 class="fw-bolder mb-0">Daftar Peminjaman</h3>
             <a href="{{ route('sarpras.loans.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus me-2"></i>Catat Peminjaman Baru
+                <i class="fas fa-plus me-2"></i>Catat Pinjam
             </a>
         </div>
     </div>

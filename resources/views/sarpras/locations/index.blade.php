@@ -1,38 +1,38 @@
 @extends('layouts.app')
 
-@section('title', 'Master Lokasi')
-@section('header-title', 'Master Data Lokasi Inventaris')
+@section('title', 'Lokasi')
+@section('header-title', 'Lokasi')
 
 @section('content')
 <div class="row g-5">
     <div class="col-xl-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header pt-6">
-                <h4 class="fw-bolder">Tambah Lokasi Baru</h4>
+                <h4 class="fw-bolder">Tambah Lokasi</h4>
             </div>
             <form action="{{ route('sarpras.locations.store') }}" method="POST" data-disable-on-submit>
                 @csrf
                 <div class="card-body">
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Kode Lokasi (Unik)</label>
-                        <input type="text" name="code" class="form-control form-control-solid font-monospace" value="{{ old('code') }}" placeholder="LAB-RPL-01 / GDG-A" required>
+                        <label class="form-label fw-bold required">Kode Lokasi</label>
+                        <input type="text" name="code" class="form-control form-control-solid font-monospace" value="{{ old('code') }}" placeholder="LAB-RPL-01" required>
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold required">Nama Ruangan / Lokasi</label>
-                        <input type="text" name="name" class="form-control form-control-solid" value="{{ old('name') }}" placeholder="Contoh: Lab Komputer RPL 1" required>
+                        <label class="form-label fw-bold required">Nama Lokasi</label>
+                        <input type="text" name="name" class="form-control form-control-solid" value="{{ old('name') }}" placeholder="Lab Komputer RPL 1" required>
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Nama Gedung</label>
-                        <input type="text" name="building" class="form-control form-control-solid" value="{{ old('building') }}" placeholder="Gedung A Lantai 2">
+                        <label class="form-label fw-bold">Gedung</label>
+                        <input type="text" name="building" class="form-control form-control-solid" value="{{ old('building') }}" placeholder="Gedung A Lt. 2">
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Jurusan Pemakai (Opsional)</label>
+                        <label class="form-label fw-bold">Jurusan</label>
                         <select name="department" class="form-select form-select-solid">
-                            <option value="">-- Umum / Tidak Dikunci --</option>
+                            <option value="">Umum</option>
                             @foreach(config('departments') as $code => $name)
                                 <option value="{{ $code }}" {{ old('department') == $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>
                             @endforeach
@@ -45,7 +45,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-geo-alt me-1"></i> Simpan Lokasi
+                        <i class="bi bi-geo-alt me-1"></i> Simpan
                     </button>
                 </div>
             </form>
@@ -55,7 +55,7 @@
     <div class="col-xl-8">
         <div class="card border-0 shadow-sm">
             <div class="card-header border-0 pt-6">
-                <h3 class="fw-bolder">Daftar Lokasi & Ruangan</h3>
+                <h3 class="fw-bolder">Daftar Lokasi</h3>
             </div>
             <div class="card-body pt-0">
                 @if(session('success'))

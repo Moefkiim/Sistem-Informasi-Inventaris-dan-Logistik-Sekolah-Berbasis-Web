@@ -106,6 +106,12 @@ class RouteAccessMatrix
         'sarpras.loans.return' => ['sarpras'],
         'sarpras.loans.reject' => ['sarpras'],
         'sarpras.activity_logs.index' => ['sarpras'],
+        'sarpras.kib.b.index' => ['sarpras'],
+        'sarpras.kib.b.create' => ['sarpras'],
+        'sarpras.kib.b.store' => ['sarpras'],
+        'sarpras.kib.b.edit' => ['sarpras'],
+        'sarpras.kib.b.update' => ['sarpras'],
+        'sarpras.kib.b.destroy' => ['sarpras'],
         'sarpras.area' => ['sarpras'],
 
         // Area Kepala Sekolah
