@@ -149,17 +149,17 @@ class ReportController extends Controller
 
         foreach ($data as $record) {
             if ($type === 'kib') {
-            $kib = $filters['kib'] ?? KibReportSchema::DEFAULT_KIB;
-            $base = $this->buildQuery('kib', $filters);
+                $kib = $filters['kib'] ?? KibReportSchema::DEFAULT_KIB;
+                $base = $this->buildQuery('kib', $filters);
 
-            return [
-                'transactions' => (clone $base)->count(),
-                'total_value' => (int) (clone $base)->sum(KibReportSchema::totalField($kib)),
-                'total_label' => KibReportSchema::totalLabel($kib),
-            ];
-        }
+                return [
+                    'transactions' => (clone $base)->count(),
+                    'total_value' => (int) (clone $base)->sum(KibReportSchema::totalField($kib)),
+                    'total_label' => KibReportSchema::totalLabel($kib),
+                ];
+            }
 
-        if ($type === 'inventory') {
+            if ($type === 'inventory') {
                 foreach ($this->inventoryRows($record, $filters) as $row) {
                     $rows[] = $this->excelRow('inventory', $row);
                 }

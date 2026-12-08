@@ -166,7 +166,7 @@ class WorkflowTransitionTest extends TestCase
                 ->get(route('kepala_sekolah.approval.show', $sub))
                 ->getContent();
 
-            $this->assertStringContainsString('Belum ada keputusan', $html, "status=$pending");
+            $this->assertStringContainsString('Belum dapat diputuskan', $html, "status=$pending");
             $this->assertStringNotContainsString(
                 'Keputusan Telah Dibuat',
                 $html,

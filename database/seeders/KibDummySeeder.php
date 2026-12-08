@@ -56,7 +56,7 @@ class KibDummySeeder extends Seeder
                     'nama_barang' => $nama,
                     'luas_m2' => 250 + ($num * 145.5),
                     'tahun_pengadaan' => $tahun,
-                    'letak_alamat' => "Jl. Raya Sukatani Km. ".($num % 5 + 1).", Blok ".chr(65 + ($i % 6)).", Purwakarta",
+                    'letak_alamat' => 'Jl. Raya Sukatani Km. '.($num % 5 + 1).', Blok '.chr(65 + ($i % 6)).', Purwakarta',
                     'status_hak' => $hakList[$i % count($hakList)],
                     'sertifikat_tanggal' => sprintf('%04d-%02d-%02d', $tahun, ($i % 12) + 1, ($i % 25) + 1),
                     'sertifikat_nomor' => sprintf('SHP-%04d/SKT/%03d', $tahun, $num),
