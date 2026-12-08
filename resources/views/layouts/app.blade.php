@@ -211,9 +211,45 @@
                                     </span>
                                     <div class="menu-sub menu-sub-accordion">
                                         <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.a.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.a.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-map fs-5"></i></span>
+                                                <span class="menu-title">KIB A · Tanah</span>
+                                            </a>
+                                        </div>
+                                        <div class="menu-item">
                                             <a class="menu-link {{ request()->routeIs('sarpras.kib.b.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.b.index') }}">
                                                 <span class="menu-icon"><i class="bi bi-pc-display fs-5"></i></span>
                                                 <span class="menu-title">KIB B · Peralatan</span>
+                                            </a>
+                                        </div>
+                                        <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.c.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.c.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-building fs-5"></i></span>
+                                                <span class="menu-title">KIB C · Gedung</span>
+                                            </a>
+                                        </div>
+                                        <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.d.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.d.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-signpost-split fs-5"></i></span>
+                                                <span class="menu-title">KIB D · Jalan &amp; Jaringan</span>
+                                            </a>
+                                        </div>
+                                        <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.e.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.e.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-book fs-5"></i></span>
+                                                <span class="menu-title">KIB E · Aset Lainnya</span>
+                                            </a>
+                                        </div>
+                                        <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.f.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.f.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-cone-striped fs-5"></i></span>
+                                                <span class="menu-title">KIB F · Konstruksi</span>
+                                            </a>
+                                        </div>
+                                        <div class="menu-item">
+                                            <a class="menu-link {{ request()->routeIs('sarpras.kib.non_inventaris.*') ? 'active' : '' }}" href="{{ route('sarpras.kib.non_inventaris.index') }}">
+                                                <span class="menu-icon"><i class="bi bi-basket fs-5"></i></span>
+                                                <span class="menu-title">Non Inventaris</span>
                                             </a>
                                         </div>
                                     </div>

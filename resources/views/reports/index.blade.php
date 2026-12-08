@@ -8,11 +8,17 @@
 
     $q = request()->query();
     $isKajur = auth()->user()->isKajur();
+    $isSarpras = auth()->user()->isSarpras();
     $hasActiveFilters = (bool) (
         $filters['start_date'] || $filters['end_date'] || $filters['location_id']
         || $filters['condition'] || $filters['unit_status'] || $filters['status']
-        || $filters['item'] || (! $isKajur && $filters['department'])
+        || $filters['item'] || $filters['tahun'] || $filters['jenis_aset']
+        || (! $isKajur && $filters['department'])
     );
+    $exportParams = array_merge($q, ['type' => $type]);
+    if ($type === 'kib' && $kibKey) {
+        $exportParams['kib'] = $kibKey;
+    }
 
     $conditionLabels = \App\Support\AssetCondition::all();
     $statusLabels = \App\Models\AssetUnit::STATUS_LABELS;
@@ -40,43 +46,85 @@
             <div class="col-12 col-md-6 col-lg-3">
                 <label class="form-label fw-bold" for="filter-type">Jenis Laporan</label>
                 <select id="filter-type" name="type" class="form-select form-select-solid" onchange="this.form.submit()">
-                    @foreach(\App\Support\ReportTypes::titles() as $value => $label)
+                    @foreach(\App\Support\ReportTypes::titles($isSarpras) as $value => $label)
                         <option value="{{ $value }}" {{ $type === $value ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <div class="col-12 col-md-6 col-lg-4">
-                <label class="form-label fw-bold" for="filter-daterange">Rentang Tanggal</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-0"><i class="bi bi-calendar3 text-primary"></i></span>
-                    <input type="text" id="filter-daterange" class="form-control form-control-solid js-daterangepicker" placeholder="Semua tanggal..." readonly />
-                    <input type="hidden" name="start_date" value="{{ $filters['start_date'] }}">
-                    <input type="hidden" name="end_date" value="{{ $filters['end_date'] }}">
-                </div>
-                <div class="d-flex flex-wrap gap-1 mt-2">
-                    @foreach($datePresets as $preset)
-                        <a href="{{ route('reports.index', $preset['query']) }}" class="btn btn-sm btn-light-primary py-0 px-2" style="font-size: 0.75rem;">{{ $preset['label'] }}</a>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-3">
-                <label class="form-label fw-bold" for="filter-department">Jurusan</label>
-                @if($isKajur)
-                    <div class="d-flex align-items-center gap-2 form-control form-control-solid bg-light">
-                        <i class="bi bi-lock-fill text-muted"></i>
-                        <span class="fw-bold">Jurusan: {{ $departmentLabel ?? $department }}</span>
-                    </div>
-                @else
-                    <select id="filter-department" name="department" class="form-select form-select-solid">
-                        <option value="">Semua Jurusan</option>
-                        @foreach(config('departments') as $code => $name)
-                            <option value="{{ $code }}" {{ $filters['department'] === $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>
+            @if($isSarpras)
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label class="form-label fw-bold" for="filter-kib">Filter KIB</label>
+                    <select id="filter-kib" name="kib" class="form-select form-select-solid"
+                            onchange="if (this.value) { document.getElementById('filter-type').value = 'kib'; this.form.submit(); } else if (document.getElementById('filter-type').value === 'kib') { document.getElementById('filter-type').value = 'inventory'; this.form.submit(); }">
+                        <option value="">-- Pilih KIB --</option>
+                        @foreach(\App\Support\KibReportSchema::options() as $kibVal => $kibLabel)
+                            <option value="{{ $kibVal }}" {{ $kibKey === $kibVal ? 'selected' : '' }}>{{ $kibLabel }}</option>
                         @endforeach
                     </select>
+                </div>
+            @endif
+
+            @if($type === 'kib')
+                <div class="col-12 col-md-4 col-lg-2">
+                    <label class="form-label fw-bold" for="filter-tahun">Tahun</label>
+                    <select id="filter-tahun" name="tahun" class="form-select form-select-solid">
+                        <option value="">Semua Tahun</option>
+                        @foreach($kibYears as $yr)
+                            <option value="{{ $yr }}" {{ (string) $filters['tahun'] === (string) $yr ? 'selected' : '' }}>{{ $yr }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @if($kibKey === 'kib_e')
+                    <div class="col-12 col-md-4 col-lg-2">
+                        <label class="form-label fw-bold" for="filter-jenis-aset">Kelompok</label>
+                        <select id="filter-jenis-aset" name="jenis_aset" class="form-select form-select-solid">
+                            <option value="">Semua</option>
+                            @foreach(\App\Models\KibE::JENIS_ASET_LABELS as $jVal => $jLabel)
+                                <option value="{{ $jVal }}" {{ $filters['jenis_aset'] === $jVal ? 'selected' : '' }}>{{ $jLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 @endif
-            </div>
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label class="form-label fw-bold" for="filter-kib-search">Pencarian</label>
+                    <input type="search" id="filter-kib-search" name="item" class="form-control form-control-solid" value="{{ $filters['item'] }}" placeholder="Nama, kode, merk, lokasi...">
+                </div>
+            @else
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label class="form-label fw-bold" for="filter-daterange">Rentang Tanggal</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-calendar3 text-primary"></i></span>
+                        <input type="text" id="filter-daterange" class="form-control form-control-solid js-daterangepicker" placeholder="Semua tanggal..." readonly />
+                        <input type="hidden" name="start_date" value="{{ $filters['start_date'] }}">
+                        <input type="hidden" name="end_date" value="{{ $filters['end_date'] }}">
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        @foreach($datePresets as $preset)
+                            <a href="{{ route('reports.index', $preset['query']) }}" class="btn btn-sm btn-light-primary py-0 px-2" style="font-size: 0.75rem;">{{ $preset['label'] }}</a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label class="form-label fw-bold" for="filter-department">Jurusan</label>
+                    @if($isKajur)
+                        <div class="d-flex align-items-center gap-2 form-control form-control-solid bg-light">
+                            <i class="bi bi-lock-fill text-muted"></i>
+                            <span class="fw-bold">Jurusan: {{ $departmentLabel ?? $department }}</span>
+                        </div>
+                    @else
+                        <select id="filter-department" name="department" class="form-select form-select-solid">
+                            <option value="">Semua Jurusan</option>
+                            @foreach(config('departments') as $code => $name)
+                                <option value="{{ $code }}" {{ $filters['department'] === $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>
+                            @endforeach
+                        </select>
+                    @endif
+                </div>
+            @endif
 
             @if($type === 'inventory')
                 <div class="col-12 col-md-4 col-lg-3">
@@ -153,7 +201,7 @@
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-funnel me-1"></i> Filter
                     </button>
-                    <a href="{{ route('reports.index', ['type' => $type]) }}" class="btn btn-light">
+                    <a href="{{ route('reports.index', $type === 'kib' ? ['type' => 'kib', 'kib' => $kibKey] : ['type' => $type]) }}" class="btn btn-light">
                         <i class="bi bi-arrow-counterclockwise me-1"></i> Setel Ulang
                     </a>
                     <div class="dropdown">
@@ -162,17 +210,17 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{{ route('reports.pdf', $q) }}">
+                                <a class="dropdown-item" href="{{ route('reports.pdf', $exportParams) }}">
                                     <i class="bi bi-file-earmark-pdf me-2 text-danger"></i> Unduh PDF
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('reports.excel', $q) }}">
+                                <a class="dropdown-item" href="{{ route('reports.excel', $exportParams) }}">
                                     <i class="bi bi-file-earmark-excel me-2 text-success"></i> Unduh Excel
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('reports.index', array_merge($q, ['export' => 'print'])) }}" target="_blank" rel="noopener">
+                                <a class="dropdown-item" href="{{ route('reports.index', array_merge($exportParams, ['export' => 'print'])) }}" target="_blank" rel="noopener">
                                     <i class="bi bi-printer me-2 text-dark"></i> Cetak
                                 </a>
                             </li>
@@ -211,6 +259,18 @@
                 @php $anyChip = true; @endphp
                 <x-filter-chip label="Status" :value="$type === 'loan' ? ($loanStatusMeta[$filters['status']]['label'] ?? $filters['status']) : \App\Models\Submission::statusLabel($filters['status'])" :remove-url="route('reports.index', array_merge(Arr::except($q, ['status', 'page']), ['type' => $type]))" />
             @endif
+            @if($type === 'kib' && $kibKey)
+                @php $anyChip = true; @endphp
+                <x-filter-chip label="KIB" :value="\App\Support\KibReportSchema::label($kibKey)" :remove-url="route('reports.index', ['type' => 'inventory'])" />
+            @endif
+            @if($filters['tahun'])
+                @php $anyChip = true; @endphp
+                <x-filter-chip label="Tahun" :value="(string) $filters['tahun']" :remove-url="route('reports.index', array_merge(Arr::except($q, ['tahun', 'page']), ['type' => $type, 'kib' => $kibKey]))" />
+            @endif
+            @if($filters['jenis_aset'])
+                @php $anyChip = true; @endphp
+                <x-filter-chip label="Kelompok" :value="\App\Models\KibE::JENIS_ASET_LABELS[$filters['jenis_aset']] ?? $filters['jenis_aset']" :remove-url="route('reports.index', array_merge(Arr::except($q, ['jenis_aset', 'page']), ['type' => $type, 'kib' => $kibKey]))" />
+            @endif
             @if($filters['item'])
                 @php $anyChip = true; @endphp
                 <x-filter-chip label="Barang/Unit" :value="$filters['item']" :remove-url="route('reports.index', array_merge(Arr::except($q, ['item', 'page']), ['type' => $type]))" />
@@ -236,7 +296,20 @@
     <div class="card-body pt-5">
         {{-- Kartu ringkasan --}}
         <div class="row g-4 mb-6">
-            @if($type === 'inventory')
+            @if($type === 'kib')
+                <div class="col-6 col-lg-3">
+                    <div class="border border-gray-300 border-dashed rounded p-4 h-100">
+                        <div class="text-muted fw-bold fs-7 text-uppercase">Jumlah Data</div>
+                        <div class="fs-2 fw-bolder">{{ number_format($summary['transactions'] ?? 0, 0, ',', '.') }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-5">
+                    <div class="border border-gray-300 border-dashed rounded p-4 h-100">
+                        <div class="text-muted fw-bold fs-7 text-uppercase">{{ $summary['total_label'] ?? 'Jumlah Harga (Rp)' }}</div>
+                        <div class="fs-2 fw-bolder text-primary">Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</div>
+                    </div>
+                </div>
+            @elseif($type === 'inventory')
                 <div class="col-6 col-lg-3">
                     <div class="border border-gray-300 border-dashed rounded p-4 h-100">
                         <div class="text-muted fw-bold fs-7 text-uppercase">Total Unit</div>
@@ -527,6 +600,42 @@
                                 </tr>
                             @endforeach
                         </tbody>
+                    </table>
+                @elseif($type === 'kib' && $kibKey)
+                    @php
+                        $kibCols = \App\Support\KibReportSchema::columns($kibKey);
+                        $kibNumeric = \App\Support\KibReportSchema::numericIndexes($kibKey);
+                        $priceColIdx = \App\Support\KibReportSchema::priceColumnIndex($kibKey);
+                        $colCount = count($kibCols);
+                        $startNo = $data instanceof \Illuminate\Pagination\LengthAwarePaginator ? $data->firstItem() : 1;
+                    @endphp
+                    <table class="table table-hover table-row-dashed align-middle report-table fs-7 gy-3">
+                        <thead class="fw-bold text-muted text-uppercase">
+                            <tr>
+                                @foreach($kibCols as $cIdx => $colLabel)
+                                    <th class="{{ in_array($cIdx, $kibNumeric, true) ? 'text-end' : ($cIdx === 0 ? 'text-center' : '') }} text-nowrap">{{ $colLabel }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="fw-semibold text-gray-700">
+                            @foreach($data as $idx => $row)
+                                @php $vals = \App\Support\KibReportSchema::rowValues($kibKey, $row, $startNo + $idx, true); @endphp
+                                <tr>
+                                    @foreach($vals as $cIdx => $val)
+                                        <td class="{{ in_array($cIdx, $kibNumeric, true) ? 'text-end fw-bold' : ($cIdx === 0 ? 'text-center text-muted fw-bold' : '') }}">{{ $val }}</td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bolder bg-light text-dark">
+                                <td colspan="{{ $priceColIdx }}" class="text-end">{{ $summary['total_label'] ?? 'Jumlah Harga (Rp)' }}</td>
+                                <td class="text-end text-primary">{{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</td>
+                                @if($colCount - $priceColIdx - 1 > 0)
+                                    <td colspan="{{ $colCount - $priceColIdx - 1 }}"></td>
+                                @endif
+                            </tr>
+                        </tfoot>
                     </table>
                 @endif
             </div>

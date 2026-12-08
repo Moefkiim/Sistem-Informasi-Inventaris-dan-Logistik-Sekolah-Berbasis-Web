@@ -13,10 +13,16 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RootRedirectController;
 use App\Http\Controllers\Sarpras\ActivityLogController;
 use App\Http\Controllers\Sarpras\InventoryImportController;
+use App\Http\Controllers\Sarpras\KibAController;
 use App\Http\Controllers\Sarpras\KibBController;
+use App\Http\Controllers\Sarpras\KibCController;
+use App\Http\Controllers\Sarpras\KibDController;
+use App\Http\Controllers\Sarpras\KibEController;
+use App\Http\Controllers\Sarpras\KibFController;
 use App\Http\Controllers\Sarpras\LoanController;
 use App\Http\Controllers\Sarpras\LocationController;
 use App\Http\Controllers\Sarpras\LogisticsController;
+use App\Http\Controllers\Sarpras\NonInventarisController;
 use App\Http\Controllers\Sarpras\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -154,14 +160,56 @@ Route::middleware(['auth', 'role', 'password.changed'])->group(function () {
         // Audit Trail / Activity Log (Hanya baca, tidak bisa dihapus via UI)
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity_logs.index');
 
-        // Modul Kartu Inventaris Barang (KIB)
+        // Modul Kartu Inventaris Barang (KIB A–F & Non Inventaris)
         Route::prefix('kib')->name('kib.')->group(function () {
+            Route::get('/a', [KibAController::class, 'index'])->name('a.index');
+            Route::get('/a/create', [KibAController::class, 'create'])->name('a.create');
+            Route::post('/a', [KibAController::class, 'store'])->name('a.store');
+            Route::get('/a/{kibA}/edit', [KibAController::class, 'edit'])->name('a.edit');
+            Route::put('/a/{kibA}', [KibAController::class, 'update'])->name('a.update');
+            Route::delete('/a/{kibA}', [KibAController::class, 'destroy'])->name('a.destroy');
+
             Route::get('/b', [KibBController::class, 'index'])->name('b.index');
             Route::get('/b/create', [KibBController::class, 'create'])->name('b.create');
             Route::post('/b', [KibBController::class, 'store'])->name('b.store');
             Route::get('/b/{kibB}/edit', [KibBController::class, 'edit'])->name('b.edit');
             Route::put('/b/{kibB}', [KibBController::class, 'update'])->name('b.update');
             Route::delete('/b/{kibB}', [KibBController::class, 'destroy'])->name('b.destroy');
+
+            Route::get('/c', [KibCController::class, 'index'])->name('c.index');
+            Route::get('/c/create', [KibCController::class, 'create'])->name('c.create');
+            Route::post('/c', [KibCController::class, 'store'])->name('c.store');
+            Route::get('/c/{kibC}/edit', [KibCController::class, 'edit'])->name('c.edit');
+            Route::put('/c/{kibC}', [KibCController::class, 'update'])->name('c.update');
+            Route::delete('/c/{kibC}', [KibCController::class, 'destroy'])->name('c.destroy');
+
+            Route::get('/d', [KibDController::class, 'index'])->name('d.index');
+            Route::get('/d/create', [KibDController::class, 'create'])->name('d.create');
+            Route::post('/d', [KibDController::class, 'store'])->name('d.store');
+            Route::get('/d/{kibD}/edit', [KibDController::class, 'edit'])->name('d.edit');
+            Route::put('/d/{kibD}', [KibDController::class, 'update'])->name('d.update');
+            Route::delete('/d/{kibD}', [KibDController::class, 'destroy'])->name('d.destroy');
+
+            Route::get('/e', [KibEController::class, 'index'])->name('e.index');
+            Route::get('/e/create', [KibEController::class, 'create'])->name('e.create');
+            Route::post('/e', [KibEController::class, 'store'])->name('e.store');
+            Route::get('/e/{kibE}/edit', [KibEController::class, 'edit'])->name('e.edit');
+            Route::put('/e/{kibE}', [KibEController::class, 'update'])->name('e.update');
+            Route::delete('/e/{kibE}', [KibEController::class, 'destroy'])->name('e.destroy');
+
+            Route::get('/f', [KibFController::class, 'index'])->name('f.index');
+            Route::get('/f/create', [KibFController::class, 'create'])->name('f.create');
+            Route::post('/f', [KibFController::class, 'store'])->name('f.store');
+            Route::get('/f/{kibF}/edit', [KibFController::class, 'edit'])->name('f.edit');
+            Route::put('/f/{kibF}', [KibFController::class, 'update'])->name('f.update');
+            Route::delete('/f/{kibF}', [KibFController::class, 'destroy'])->name('f.destroy');
+
+            Route::get('/non-inventaris', [NonInventarisController::class, 'index'])->name('non_inventaris.index');
+            Route::get('/non-inventaris/create', [NonInventarisController::class, 'create'])->name('non_inventaris.create');
+            Route::post('/non-inventaris', [NonInventarisController::class, 'store'])->name('non_inventaris.store');
+            Route::get('/non-inventaris/{nonInventaris}/edit', [NonInventarisController::class, 'edit'])->name('non_inventaris.edit');
+            Route::put('/non-inventaris/{nonInventaris}', [NonInventarisController::class, 'update'])->name('non_inventaris.update');
+            Route::delete('/non-inventaris/{nonInventaris}', [NonInventarisController::class, 'destroy'])->name('non_inventaris.destroy');
         });
 
         // Alias area untuk backward compatibility

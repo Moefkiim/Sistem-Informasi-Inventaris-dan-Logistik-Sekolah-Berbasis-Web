@@ -14,6 +14,7 @@ use App\Models\Submission;
 use App\Support\AssetCondition;
 use App\Support\Departments;
 use App\Support\ExcelSanitizer;
+use App\Support\KibReportSchema;
 use App\Support\ReportTypes;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,7 @@ use Illuminate\View\View;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -41,7 +43,9 @@ class ReportController extends Controller
     public function index(Request $request): View
     {
         $type = $this->resolveType($request);
-        $filters = $this->filters($request);
+        $this->authorizeReportType($request, $type);
+
+        $filters = $this->filters($request, $type);
         $perPage = $this->resolvePerPage($request);
 
         $isPrint = $request->get('export') === 'print';
@@ -52,10 +56,13 @@ class ReportController extends Controller
         $summary = $this->summary($type, $filters);
         $filterSummary = $this->filterSummary($filters, $summary, $type);
 
+        $kibKey = $type === 'kib' ? $filters['kib'] : null;
+        $reportTitle = $kibKey ? KibReportSchema::officialTitle($kibKey) : ReportTypes::title($type);
+
         $viewData = [
             'data' => $data,
             'type' => $type,
-            'reportTitle' => ReportTypes::title($type),
+            'reportTitle' => $reportTitle,
             'filters' => $filters,
             'showDisposed' => $filters['unit_status'] === 'disposed',
             'startDate' => $filters['start_date'],
@@ -66,8 +73,10 @@ class ReportController extends Controller
             'filterSummary' => $filterSummary,
             'perPage' => $perPage,
             'perPageOptions' => self::PER_PAGE_OPTIONS,
-            'locations' => Location::orderBy('name')->get(['id', 'name', 'code']),
+            'locations' => $type === 'kib' ? collect() : Location::orderBy('name')->get(['id', 'name', 'code']),
             'datePresets' => $this->datePresets($filters),
+            'kibKey' => $kibKey,
+            'kibYears' => $kibKey ? KibReportSchema::availableYears($kibKey) : collect(),
         ];
 
         if ($isPrint) {
@@ -85,15 +94,23 @@ class ReportController extends Controller
         $validated = $this->validatedType($request);
 
         $type = $validated['type'];
-        $filters = $this->filters($request);
+        $this->authorizeReportType($request, $type);
+
+        $filters = $this->filters($request, $type);
         $data = $this->buildQuery($type, $filters)->get();
         $summary = $this->summary($type, $filters);
 
-        $fileName = 'laporan-'.$type.'-'.date('Y-m-d-His').'.pdf';
+        $kibKey = $type === 'kib' ? $filters['kib'] : null;
+        $reportTitle = $kibKey ? KibReportSchema::officialTitle($kibKey) : ReportTypes::title($type);
+        $slug = $kibKey ? 'kib-'.$kibKey : $type;
+
+        $fileName = 'laporan-'.$slug.'-'.date('Y-m-d-His').'.pdf';
         $pdf = Pdf::loadView('reports.pdf', [
             'data' => $data,
             'type' => $type,
-            'reportTitle' => ReportTypes::title($type),
+            'kibKey' => $kibKey,
+            'filters' => $filters,
+            'reportTitle' => $reportTitle,
             'department' => $filters['department'],
             'departmentLabel' => Departments::label($filters['department']),
             'startDate' => $filters['start_date'],
@@ -114,8 +131,14 @@ class ReportController extends Controller
         $validated = $this->validatedType($request);
 
         $type = $validated['type'];
-        $filters = $this->filters($request);
+        $this->authorizeReportType($request, $type);
+
+        $filters = $this->filters($request, $type);
         $data = $this->buildQuery($type, $filters)->get();
+
+        if ($type === 'kib') {
+            return $this->exportKibExcel($filters['kib'], $data, $filters);
+        }
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
@@ -125,7 +148,18 @@ class ReportController extends Controller
         $rows = [];
 
         foreach ($data as $record) {
-            if ($type === 'inventory') {
+            if ($type === 'kib') {
+            $kib = $filters['kib'] ?? KibReportSchema::DEFAULT_KIB;
+            $base = $this->buildQuery('kib', $filters);
+
+            return [
+                'transactions' => (clone $base)->count(),
+                'total_value' => (int) (clone $base)->sum(KibReportSchema::totalField($kib)),
+                'total_label' => KibReportSchema::totalLabel($kib),
+            ];
+        }
+
+        if ($type === 'inventory') {
                 foreach ($this->inventoryRows($record, $filters) as $row) {
                     $rows[] = $this->excelRow('inventory', $row);
                 }
@@ -177,10 +211,19 @@ class ReportController extends Controller
     private function validatedType(Request $request): array
     {
         return $request->validate([
-            'type' => ['required', 'in:inventory,incoming,outgoing,distribution,submission,loan,condition'],
+            'type' => ['required', 'in:inventory,incoming,outgoing,distribution,submission,loan,condition,kib'],
+            'kib' => ['nullable', 'in:kib_a,kib_b,kib_c,kib_d,kib_e,kib_f,non_inventaris'],
+            'tahun' => ['nullable', 'integer', 'min:1901', 'max:2155'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date'],
         ]);
+    }
+
+    private function authorizeReportType(Request $request, string $type): void
+    {
+        if ($type === 'kib' && ! $request->user()->isSarpras()) {
+            abort(403, 'Akses ditolak: Laporan KIB hanya dapat diakses oleh Sarpras.');
+        }
     }
 
     /**
@@ -224,7 +267,7 @@ class ReportController extends Controller
      *
      * @return array<string,mixed>
      */
-    private function filters(Request $request): array
+    private function filters(Request $request, string $type = 'inventory'): array
     {
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
@@ -247,6 +290,9 @@ class ReportController extends Controller
                 ? $request->get('status')
                 : null,
             'item' => $request->filled('item') ? trim((string) $request->get('item')) : null,
+            'kib' => $type === 'kib' ? KibReportSchema::resolve($request->get('kib')) : null,
+            'tahun' => $request->filled('tahun') ? (int) $request->get('tahun') : null,
+            'jenis_aset' => $request->filled('jenis_aset') ? (string) $request->get('jenis_aset') : null,
         ];
     }
 
@@ -323,6 +369,15 @@ class ReportController extends Controller
                 }
                 break;
 
+            case 'kib':
+                $query = KibReportSchema::query(
+                    $filters['kib'] ?? KibReportSchema::DEFAULT_KIB,
+                    $filters['tahun'] ?? null,
+                    $filters['item'] ?? null,
+                    $filters['jenis_aset'] ?? null,
+                );
+                break;
+
             case 'condition':
                 $query = ConditionHistory::with(['item', 'assetUnit', 'user'])
                     ->latest('recorded_at')
@@ -394,6 +449,17 @@ class ReportController extends Controller
      */
     private function summary(string $type, array $filters): array
     {
+        if ($type === 'kib') {
+            $kib = $filters['kib'] ?? KibReportSchema::DEFAULT_KIB;
+            $base = $this->buildQuery('kib', $filters);
+
+            return [
+                'transactions' => (clone $base)->count(),
+                'total_value' => (int) (clone $base)->sum(KibReportSchema::totalField($kib)),
+                'total_label' => KibReportSchema::totalLabel($kib),
+            ];
+        }
+
         if ($type === 'inventory') {
             return $this->inventorySummary($filters);
         }
@@ -545,6 +611,17 @@ class ReportController extends Controller
      */
     private function filterSummary(array $filters, array $summary, string $type): string
     {
+        if ($type === 'kib') {
+            $kibLabel = KibReportSchema::label($filters['kib'] ?? KibReportSchema::DEFAULT_KIB);
+            $tahun = $filters['tahun'] ? (string) $filters['tahun'] : 'semua';
+            $rows = $summary['transactions'] ?? 0;
+
+            return 'Jenis: '.$kibLabel
+                .' · Tahun: '.$tahun
+                .' · '.$rows.' baris'
+                .' · dibuat '.now()->translatedFormat('d M Y H:i');
+        }
+
         $period = ($filters['start_date'] && $filters['end_date'])
             ? $this->formatDate($filters['start_date']).' – '.$this->formatDate($filters['end_date'])
             : 'semua';
@@ -741,5 +818,109 @@ class ReportController extends Controller
                 Departments::label($record->department) ?? 'Umum',
             ],
         };
+    }
+
+    /**
+     * Ekspor Excel (.xlsx) khusus per KIB sesuai struktur resmi (judul, header,
+     * baris nomor kolom 1..N, data, baris Jumlah Harga, dan blok TTD).
+     */
+    private function exportKibExcel(string $kib, $data, array $filters): BinaryFileResponse
+    {
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle(KibReportSchema::sheetName($kib));
+
+        $columns = KibReportSchema::columns($kib);
+        $colCount = count($columns);
+        $lastCol = Coordinate::stringFromColumnIndex($colCount);
+        $priceColIdx = KibReportSchema::priceColumnIndex($kib);
+        $numericIndexes = KibReportSchema::numericIndexes($kib);
+
+        // Baris 1-2: Judul resmi KIB
+        $sheet->mergeCells("A1:{$lastCol}1");
+        ExcelSanitizer::setCellSafe($sheet, 'A1', KibReportSchema::officialTitle($kib));
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
+        $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $sheet->mergeCells("A2:{$lastCol}2");
+        $sub = config('siils.school_name', 'SMKN 1 Sukatani').($filters['tahun'] ? ' — Tahun '.$filters['tahun'] : '');
+        ExcelSanitizer::setCellSafe($sheet, 'A2', $sub);
+        $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        // Baris 4: Header kolom & Baris 5: Nomor kolom (1, 2, 3, ...)
+        foreach ($columns as $i => $label) {
+            $colLetter = Coordinate::stringFromColumnIndex($i + 1);
+            ExcelSanitizer::setCellSafe($sheet, $colLetter.'4', $label);
+            $sheet->setCellValue($colLetter.'5', $i + 1);
+        }
+
+        $sheet->getStyle("A4:{$lastCol}5")->applyFromArray([
+            'font' => ['bold' => true],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['ARGB' => 'FFE8EFF7']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+        ]);
+
+        // Baris 6+: Data
+        $rowNum = 6;
+        $totalField = KibReportSchema::totalField($kib);
+        $totalValue = 0;
+
+        foreach ($data as $idx => $record) {
+            $values = KibReportSchema::rowValues($kib, $record, $idx + 1, false);
+            $totalValue += (int) ($record->{$totalField} ?? 0);
+
+            foreach ($values as $cIdx => $val) {
+                $colLetter = Coordinate::stringFromColumnIndex($cIdx + 1);
+                if (is_int($val) || is_float($val)) {
+                    $sheet->setCellValue($colLetter.$rowNum, $val);
+                    if (in_array($cIdx, $numericIndexes, true)) {
+                        $sheet->getStyle($colLetter.$rowNum)->getNumberFormat()->setFormatCode('#,##0');
+                    }
+                } else {
+                    ExcelSanitizer::setCellSafe($sheet, $colLetter.$rowNum, (string) $val);
+                }
+            }
+            $rowNum++;
+        }
+
+        // Baris Jumlah Harga / Nilai Kontrak
+        $priceColLetter = Coordinate::stringFromColumnIndex($priceColIdx + 1);
+        $labelEndLetter = Coordinate::stringFromColumnIndex($priceColIdx);
+        $sheet->mergeCells("A{$rowNum}:{$labelEndLetter}{$rowNum}");
+        ExcelSanitizer::setCellSafe($sheet, "A{$rowNum}", KibReportSchema::totalLabel($kib));
+        $sheet->setCellValue("{$priceColLetter}{$rowNum}", $totalValue);
+        $sheet->getStyle("A{$rowNum}:{$lastCol}{$rowNum}")->getFont()->setBold(true);
+        $sheet->getStyle("A{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("{$priceColLetter}{$rowNum}")->getNumberFormat()->setFormatCode('#,##0');
+
+        // Border seluruh tabel (baris 4 s/d Jumlah Harga)
+        $sheet->getStyle("A4:{$lastCol}{$rowNum}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+
+        // Blok Tempat/Tanggal & Tanda Tangan
+        $sigStart = $rowNum + 2;
+        $rightCol = Coordinate::stringFromColumnIndex(max(2, $colCount - 2));
+        $city = (string) config('siils.kib_report_city', 'Sukatani');
+        ExcelSanitizer::setCellSafe($sheet, "{$rightCol}{$sigStart}", $city.', '.now()->translatedFormat('d F Y'));
+
+        $sigTitleRow = $sigStart + 1;
+        ExcelSanitizer::setCellSafe($sheet, "B{$sigTitleRow}", 'Mengetahui Kepala SKPD');
+        ExcelSanitizer::setCellSafe($sheet, "{$rightCol}{$sigTitleRow}", 'Pengurus Barang');
+
+        $sigNameRow = $sigTitleRow + 4;
+        ExcelSanitizer::setCellSafe($sheet, "B{$sigNameRow}", (string) config('siils.kib_kepala_skpd_nama', '........................................'));
+        ExcelSanitizer::setCellSafe($sheet, "{$rightCol}{$sigNameRow}", (string) config('siils.kib_pengurus_barang_nama', '........................................'));
+
+        $sigNipRow = $sigNameRow + 1;
+        ExcelSanitizer::setCellSafe($sheet, "B{$sigNipRow}", 'NIP. '.config('siils.kib_kepala_skpd_nip', '........................................'));
+        ExcelSanitizer::setCellSafe($sheet, "{$rightCol}{$sigNipRow}", 'NIP. '.config('siils.kib_pengurus_barang_nip', '........................................'));
+
+        foreach (range(1, $colCount) as $colIndex) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($colIndex))->setAutoSize(true);
+        }
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'kib').'.xlsx';
+        (new Xlsx($spreadsheet))->save($tempPath);
+
+        return response()->download($tempPath, 'laporan-'.$kib.'-'.date('Y-m-d-His').'.xlsx')->deleteFileAfterSend(true);
     }
 }

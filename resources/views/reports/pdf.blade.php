@@ -29,10 +29,13 @@
 
     <div class="meta">
         <div><strong>Jenis Laporan:</strong> {{ $reportTitle }}</div>
-        @if($departmentLabel)
+        @if($type === 'kib' && !empty($filters['tahun']))
+            <div><strong>Tahun:</strong> {{ $filters['tahun'] }}</div>
+        @endif
+        @if($departmentLabel && $type !== 'kib')
             <div><strong>Filter Jurusan:</strong> {{ $departmentLabel }}</div>
         @endif
-        @if($startDate && $endDate)
+        @if($startDate && $endDate && $type !== 'kib')
             <div><strong>Periode:</strong> {{ $startDate }} s.d. {{ $endDate }}</div>
         @endif
         <div><strong>Tanggal Cetak:</strong> {{ date('d/m/Y H:i') }}</div>
@@ -40,7 +43,10 @@
     </div>
 
     <div class="summary">
-        @if($type === 'inventory')
+        @if($type === 'kib')
+            <span>Jumlah Data: {{ $summary['transactions'] ?? 0 }}</span>
+            <span>{{ $summary['total_label'] ?? 'Jumlah Harga (Rp)' }}: Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</span>
+        @elseif($type === 'inventory')
             <span>Total Unit: {{ $summary['rows'] ?? 0 }}</span>
             @foreach(\App\Support\AssetCondition::all() as $value => $label)
                 <span>{{ $label }}: {{ $summary['conditions'][$value] ?? 0 }}</span>
@@ -61,6 +67,9 @@
         @endif
     </div>
 
+    @if($type === 'kib' && !empty($kibKey))
+        @include('reports.partials.kib_table')
+    @else
     <table>
         <thead>
             @if($type === 'inventory')
@@ -255,5 +264,6 @@
             <div style="text-decoration: underline;">Petugas Sarpras / Logistik</div>
         </div>
     </div>
+    @endif
 </body>
 </html>

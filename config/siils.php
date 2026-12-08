@@ -87,4 +87,16 @@ return [
 
     'school_name' => env('SIILS_SCHOOL_NAME', 'SMKN 1 Sukatani'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Penandatangan Laporan Resmi KIB
+    |--------------------------------------------------------------------------
+    */
+
+    'kib_report_city' => env('SIILS_REPORT_CITY', 'Sukatani'),
+    'kib_kepala_skpd_nama' => env('SIILS_KEPALA_SKPD_NAMA', '........................................'),
+    'kib_kepala_skpd_nip' => env('SIILS_KEPALA_SKPD_NIP', '........................................'),
+    'kib_pengurus_barang_nama' => env('SIILS_PENGURUS_BARANG_NAMA', '........................................'),
+    'kib_pengurus_barang_nip' => env('SIILS_PENGURUS_BARANG_NIP', '........................................'),
+
 ];

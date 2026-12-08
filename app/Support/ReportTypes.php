@@ -21,11 +21,24 @@ class ReportTypes
         'submission' => 'Riwayat Pengajuan',
         'loan' => 'Laporan Peminjaman',
         'condition' => 'Riwayat Kondisi Barang',
+        'kib' => 'Kartu Inventaris Barang (KIB)',
     ];
 
-    public static function titles(): array
+    /**
+     * Daftar jenis laporan sesuai hak akses (KIB khusus Sarpras).
+     *
+     * @return array<string,string>
+     */
+    public static function titles(bool $includeKib = true): array
     {
-        return self::TITLES;
+        if ($includeKib) {
+            return self::TITLES;
+        }
+
+        $list = self::TITLES;
+        unset($list['kib']);
+
+        return $list;
     }
 
     public static function title(?string $type): string
